@@ -2045,6 +2045,8 @@ function frame(now) {
     G.shake = Math.max(0, G.shake - dt * 1.8);
   }
   updatePlayerModel(dt);
+  // a trailer or test harness can take the camera over for a shot
+  if (window.__cine) window.__cine(camera, G.t, dt);
   W.update(G.t, dt, camera);
   nature.update(G.t, dt, camera, renderer, P.pos, W.rage);
 
@@ -2133,5 +2135,5 @@ await loadStep(1, 'Ready');
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 700);
 show('menu', true);
-window.__game = { G, P, W, actors, openMap, closeMap, saveCheckpoint, get checkpoint() { return checkpoint; }, hurtPlayer, banner, hint, get life() { return life; }, toggleView, guards, shots, camera, renderer, startGame, findPath, blocked, C, keys, input, stick, logic, stealthTarget, setTouch: (v) => setTouch(v), pause, assassinate, navH, pickpocket, findInteract, los, alertGuard };
+window.__game = { G, P, W, pRig, actors, openMap, closeMap, saveCheckpoint, get checkpoint() { return checkpoint; }, hurtPlayer, banner, hint, get life() { return life; }, toggleView, guards, shots, camera, renderer, startGame, findPath, blocked, C, keys, input, stick, logic, stealthTarget, setTouch: (v) => setTouch(v), pause, assassinate, navH, pickpocket, findInteract, los, alertGuard };
 requestAnimationFrame(frame);

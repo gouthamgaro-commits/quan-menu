@@ -185,6 +185,30 @@ they give up the hunt.
 - `js/audio.js`: WebAudio sound effects, wind, and adaptive music.
 - `vendor/jsm/`: three.js's post-processing passes, copied unchanged.
 
+## Trailer and poster
+
+`promo/` holds the ad: a 34-second trailer (`crows_of_ravenmoor_trailer.mp4`,
+1920×1080, with a lighter 1280×720 copy), a vertical cut for phones and social
+feeds (`crows_of_ravenmoor_vertical.mp4`, 1080×1920) and a poster
+(`crows_of_ravenmoor_poster.jpg`, 1080×1350).
+
+All of it is real gameplay, made by `tools/trailer/`:
+
+- `trailer.js` runs the game in headless Chromium on a virtual clock and
+  saves one frame per step, so the footage is a smooth 30 fps however slowly
+  the machine renders. `shots.page.js` sets up each shot (who stands where,
+  which keys are held) and flies the camera through `window.__cine`, a hook in
+  `main.js` that only does anything when a harness sets it.
+- `score.page.js` writes the music and sound effects with the game's own synth
+  (`js/audio.js`) into an offline audio context, timed to `cues.json`.
+- `cards.js` and `layouts.js` draw the title cards and poster text in the
+  game's fonts; `edit.py` cuts the shots together, grades them, adds the
+  cards and mixes the sound with ffmpeg.
+
+Serve the game on port 8765, then from `tools/trailer/`:
+`node trailer.js final establish,market,stealth,sword,bow,troll,skeletons,demon,god,title`,
+`node cards.js`, `node score.js cues.json score.wav` and `python3 edit.py`.
+
 ## Credits
 
 The characters (Soldier, Alpha, X Bot and Michelle) and the idle, walk, run,
