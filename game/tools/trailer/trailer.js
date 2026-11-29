@@ -1,5 +1,5 @@
 // Render trailer shots frame by frame: virtual time, one logic+render step per frame, read the WebGL canvas.
-// usage: node trailer.js <outdir> <shot,shot,...> [--preview] [--from N]
+// usage: node trailer.js <outdir> <shot,shot,...> [--preview] [--size=WxH] [--dsf=N] [--quality=low|medium|high]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const INIT = fs.readFileSync(__dirname + '/init.js', 'utf8'), SHOTS = fs.readFileSync(__dirname + '/shots.page.js', 'utf8');
