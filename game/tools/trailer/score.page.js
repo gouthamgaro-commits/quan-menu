@@ -66,6 +66,7 @@ window.renderScore = async (C) => {
   for (const t of C.clangs || []) at(t, () => sfx.clang(0.9));
   for (const t of C.hits || []) at(t, () => sfx.hit(1));
   if (C.swordDeath) at(C.swordDeath, () => sfx.grunt(1));
+  if (C.swordLand) at(C.swordLand, () => sfx.land(0.7));
 
   // ---- 5. bow: draw, release, the long slow flight, the hit
   at(C.draw, () => sfx.bowDraw());

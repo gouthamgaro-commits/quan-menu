@@ -11,6 +11,19 @@
   const preroll = (g, n, dt = 1 / 30, each) => { for (let i = 0; i < n; i++) { if (each) each(i * dt); g.G.t += dt; g.logic(dt); } };
   const calm = (g, list = g.guards) => { for (const x of list) if (x.state !== 'alert') x.det = 0; };
   const hold = (g) => { g.P.hp = 100; g.P.st = 100; };
+  // send townsfolk (and the dogs) home out of a shot, so nobody wanders between the camera and the action
+  const hideFolk = (a) => { a.state = 'hidden'; a.gone = true; a.hideT = 999; a.talking = false; a.partner = null; a.rig.root.visible = false; };
+  const clearArea = (g, pts, r) => {
+    const near = (a) => pts.some(([x, z]) => Math.hypot(a.pos.x - x, a.pos.z - z) < r);
+    for (const a of g.actors) {
+      if (a.dead || !near(a)) continue;
+      if (a.kind === 'villager') hideFolk(a);
+      else if (a.kind === 'dog') { a.pos.set(-40, 0, 72); if (a.home) a.home.set(-40, 0, 72); }
+    }
+  };
+  // last resort: anyone who still strays right up to the lens is sent home
+  const guardLens = (g) => { const c = g.camera.position; for (const a of g.actors) if (a.kind === 'villager' && !a.gone && Math.hypot(a.pos.x - c.x, a.pos.z - c.z) < 2.4) hideFolk(a); };
+  const segment = (x0, z0, x1, z1, step = 2) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / step), out = []; for (let i = 0; i <= n; i++) out.push([lerp(x0, x1, i / n), lerp(z0, z1, i / n)]); return out; };
   // smoothed follow point so the camera never jitters with the actors
   const sm = {};
   const follow = (k, x, y, z, rate = 0.12) => { const s = sm[k]; if (!s) return (sm[k] = [x, y, z]); s[0] = lerp(s[0], x, rate); s[1] = lerp(s[1], y, rate); s[2] = lerp(s[2], z, rate); return s; };
@@ -62,11 +75,12 @@
       const bro = g.life.bro; bro.mode = 'wait'; bro.pos.set(-24, 0, 44);
       G1.pos.set(1.5, 0, 25); G1.path = null; P.pos.set(1.5, 0, 28.2); P.weapon = 0; P.crouch = false;
       P.yaw = yawTo(P, G1.pos.x, G1.pos.z);
+      clearArea(g, [[1.5, 26.6], [5.5, 27.5]], 12);
       g.alertGuard(G1);
       preroll(g, 18, 1 / 30, () => { hold(g); P.yaw = yawTo(P, G1.pos.x, G1.pos.z); });
     },
     each(g, i, t) {
-      const P = g.P, G1 = g.guards[3]; hold(g); g.life.bro.mode = 'wait';
+      const P = g.P, G1 = g.guards[3]; hold(g); g.life.bro.mode = 'wait'; guardLens(g);
       if (G1.dead) { g.input.fire = false; g.keys.KeyW = false; return; }
       P.yaw = yawTo(P, G1.pos.x, G1.pos.z);
       const d = hd(P.pos, G1.pos);
@@ -88,12 +102,15 @@
       const P = g.P, T = g.guards[8];
       g.setTouch(true); P.weapon = 1; P.crouch = false; T.hp = 1;
       P.pos.set(T.pos.x + 0.8, 0, T.pos.z + 15.5);
+      clearArea(g, segment(P.pos.x, P.pos.z, T.pos.x, T.pos.z), 5);
+      clearArea(g, [[P.pos.x, P.pos.z]], 9);
       preroll(g, 30, 1 / 30, () => { calm(g); P.yaw = yawTo(P, T.pos.x, T.pos.z); P.pitch = 0.02; });
       window.__bw = { arrow: null, last: null };
     },
     each(g, i, t) {
       const P = g.P, T = g.guards[8];
       if (!T.dead) calm(g);
+      guardLens(g);
       P.yaw = yawTo(P, T.pos.x, T.pos.z); P.pitch = 0.03;
       g.input.fire = t > 0.2 && t < 1.3;
       const B = window.__bw;

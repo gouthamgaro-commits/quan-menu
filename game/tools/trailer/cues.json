@@ -1,4 +1,4 @@
 { "dur": 34.6, "market": 4.0, "stealth": 7.5, "kill": 9.167, "steps": [7.75, 8.25, 8.72],
-  "sword": 10.7, "swings": [11.267, 11.733, 12.2, 13.0], "clangs": [11.5, 11.767], "hits": [13.167], "swordDeath": 13.367,
-  "draw": 14.233, "release": 15.333, "impact": 16.133, "bowDeath": 16.833,
+  "sword": 10.7, "swings": [11.667, 12.133, 12.6, 12.733], "clangs": [11.9, 12.1], "hits": [12.833], "swordDeath": 12.9, "swordLand": 13.067,
+  "draw": 14.233, "release": 15.333, "impact": 16.1, "bowDeath": 16.833,
   "troll": 17.633, "trollSwings": [18.4, 19.2], "skeletons": 19.833, "demon": 22.033, "god": 24.233, "title": 28.233, "cta": 30.4 }

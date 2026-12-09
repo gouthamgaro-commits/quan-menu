@@ -1,6 +1,6 @@
 # Lay the rendered shots end to end as one numbered image sequence, then grade, title and mux with ffmpeg.
 import os, subprocess, sys
-EDIT = [('establish', 0, 120), ('market', 0, 105), ('stealth', 0, 96), ('sword', 12, 112), ('bow', 0, 108),
+EDIT = [('establish', 0, 120), ('market', 0, 105), ('stealth', 0, 96), ('sword', 0, 100), ('bow', 0, 108),
         ('troll', 0, 66), ('skeletons', 0, 66), ('demon', 0, 66), ('god', 0, 120), ('title', 0, 150)]
 HOLD = 36  # hold the last title frame
 os.makedirs('seq', exist_ok=True)
