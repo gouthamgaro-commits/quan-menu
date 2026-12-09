@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/800.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/fraunces/opsz.css">
+<style>
+  :root { --cream: #f4efe4; --gold: #d9b04a; --muted: rgba(244, 239, 228, .64); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #100f0d; }
+  .poster { position: relative; overflow: hidden; color: var(--cream); font-family: "Be Vietnam Pro", "WenQuanYi Zen Hei", sans-serif;
+    background: radial-gradient(900px 800px at 72% 58%, #30281a 0%, rgba(48, 40, 26, 0) 70%), linear-gradient(180deg, #1b1915 0%, #0f0e0c 100%); }
+  .serif { font-family: "Fraunces Variable", Georgia, serif; }
+  .logo { font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+  .logo span { color: #e5573f; }
+  .eyebrow { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin: 0; font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
+  h1 b { color: var(--gold); }
+  .en { color: var(--muted); font-weight: 500; text-wrap: balance; }
+  .langs { display: flex; flex-wrap: wrap; gap: 12px; }
+  .langs span { font-weight: 700; padding: 10px 20px; border-radius: 99px; background: rgba(244, 239, 228, .08); border: 1.5px solid rgba(244, 239, 228, .16); }
+  .checks { display: grid; gap: 14px; }
+  .checks div { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  .checks svg { color: var(--gold); flex: none; }
+  .phone { position: absolute; width: 412px; height: 910px; padding: 11px; border-radius: 62px; background: #0b0b0b; transform-origin: 0 0;
+    box-shadow: 0 0 0 2px #34312b, 0 60px 120px -30px rgba(0, 0, 0, .85), inset 0 0 0 1.5px rgba(255, 255, 255, .08); }
+  .screen { position: relative; width: 390px; height: 888px; border-radius: 52px; overflow: hidden; }
+  .island { position: absolute; top: 11px; left: 50%; width: 106px; height: 31px; margin-left: -53px; border-radius: 20px; background: #000; z-index: 5; }
+  .status { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 38px; font-weight: 700; font-size: 15.5px; color: #111; z-index: 4; }
+  .screen img { position: absolute; left: 0; top: 44px; width: 390px; height: 844px; }
+  .sticker { position: absolute; width: 250px; padding: 18px 18px 15px; border-radius: 24px; text-align: center; background: #ffd23f; color: #1a1405;
+    box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .7); }
+  .sticker small { display: block; font-weight: 800; font-size: 14.5px; letter-spacing: .08em; }
+  .sticker .sq { margin: 10px auto 9px; width: 172px; height: 172px; padding: 11px; border-radius: 14px; background: #fff; }
+  .sticker .sq svg { width: 100%; height: 100%; display: block; }
+  .sticker em { display: block; font-style: normal; font-weight: 700; font-size: 13.5px; }
+  .url { font-weight: 800; color: var(--gold); }
+
+  /* Feed, 4:5 */
+  #feed { width: 1080px; height: 1350px; }
+  #feed .logo { position: absolute; left: 72px; top: 70px; font-size: 62px; }
+  #feed .eyebrow { position: absolute; left: 72px; top: 196px; font-size: 22px; }
+  #feed h1 { position: absolute; left: 72px; top: 246px; width: 520px; font-size: 64px; }
+  #feed .en.sub { position: absolute; left: 72px; top: 598px; width: 450px; font-size: 26px; line-height: 1.35; }
+  #feed .langs { position: absolute; left: 72px; top: 726px; width: 470px; font-size: 22px; gap: 10px; }
+  #feed .langs span { padding: 8px 16px; }
+  #feed .checks { position: absolute; left: 72px; top: 880px; font-size: 28px; }
+  #feed .checks svg { width: 30px; height: 30px; }
+  #feed .phone { left: 600px; top: 150px; transform: rotate(4deg) scale(1.13); }
+  #feed .sticker { left: 470px; top: 1004px; transform: rotate(-7deg) scale(.92); }
+  #feed .cta { position: absolute; left: 72px; top: 1150px; width: 420px; }
+  #feed .cta b { display: block; font-size: 27px; font-weight: 800; white-space: nowrap; }
+  #feed .cta .url { margin-top: 8px; font-size: 25px; }
+
+  /* Story, 9:16 */
+  #story { width: 1080px; height: 1920px; text-align: center; }
+  #story .logo { position: absolute; left: 0; right: 0; top: 96px; font-size: 92px; }
+  #story .eyebrow { position: absolute; left: 0; right: 0; top: 232px; font-size: 25px; }
+  #story h1 { position: absolute; left: 70px; right: 70px; top: 284px; font-size: 74px; }
+  #story .en.sub { position: absolute; left: 110px; right: 110px; top: 556px; font-size: 29px; }
+  #story .phone { left: 313px; top: 690px; transform: rotate(-3deg) scale(1.1); }
+  #story .sticker { left: 70px; top: 1420px; transform: rotate(-8deg); }
+  #story .langs { position: absolute; left: 0; right: 0; top: 1748px; justify-content: center; font-size: 26px; }
+  #story .url { position: absolute; left: 0; right: 0; top: 1838px; font-size: 30px; }
+</style>
+</head>
+<body>
+<div id="feed" class="poster" hidden>
+  <div class="logo serif">Quán<span>.</span></div>
+  <div class="eyebrow">Thực đơn QR 4 thứ tiếng</div>
+  <h1>Khách nước ngoài <b>tự gọi món</b>, quán chỉ việc nấu</h1>
+  <div class="en sub">Foreign customers order on their own, in their language. You just cook.</div>
+  <div class="langs"><span>English</span><span>한국어</span><span>中文</span><span>日本語</span></div>
+  <div class="checks">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Miễn phí dùng thử</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Khách không cần cài app</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Đổi giá không cần in lại</div>
+  </div>
+  <div class="phone"><div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span></span></div><img src=".work/shots/en.png"></div></div>
+  <div class="sticker"><small>QUÉT ĐỂ XEM THỰC ĐƠN</small><div class="sq"></div><em>English · 한국어 · 中文 · 日本語</em></div>
+  <div class="cta"><b>Quét để xem thực đơn mẫu</b><div class="url">quan-menu-indol.vercel.app</div></div>
+</div>
+
+<div id="story" class="poster" hidden>
+  <div class="logo serif">Quán<span>.</span></div>
+  <div class="eyebrow">Thực đơn QR 4 thứ tiếng</div>
+  <h1>Khách nước ngoài<br><b>tự gọi món</b>,<br>quán chỉ việc nấu</h1>
+  <div class="en sub">Foreign customers order on their own, in their language. You just cook.</div>
+  <div class="phone"><div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span></span></div><img src=".work/shots/yours2.png"></div></div>
+  <div class="sticker"><small>QUÉT ĐỂ XEM THỰC ĐƠN</small><div class="sq"></div><em>English · 한국어 · 中文 · 日本語</em></div>
+  <div class="langs"><span>English</span><span>한국어</span><span>中文</span><span>日本語</span></div>
+  <div class="url">quan-menu-indol.vercel.app</div>
+</div>
+<script src=".work/data.js"></script>
+<script>
+  for (const el of document.querySelectorAll(".sq")) el.innerHTML = window.QR_SVG;
+  const which = new URLSearchParams(location.search).get("p") || "feed";
+  document.getElementById(which).hidden = false;
+  // English posters, for visitors: what the menu does for them.
+  if (new URLSearchParams(location.search).get("lang") === "en") {
+    for (const e of document.querySelectorAll(".eyebrow")) e.textContent = "QR menus in 4 languages";
+    document.querySelector("#feed h1").innerHTML = "Order like a local, <b>in your own language</b>";
+    document.querySelector("#story h1").innerHTML = "Order like a local,<br><b>in your own language</b>";
+    for (const s of document.querySelectorAll(".en.sub")) s.textContent = "Scan the QR: the menu in your language, and your order shown to the stall in Vietnamese.";
+    const checks = ["Hear each dish in Vietnamese", "Prices in your own currency", "No app to install"];
+    document.querySelectorAll("#feed .checks div").forEach((d, i) => { d.lastChild.textContent = checks[i]; });
+    for (const s of document.querySelectorAll(".sticker small")) s.textContent = "SCAN FOR THE MENU";
+    document.querySelector("#feed .cta b").textContent = "Scan to try a sample menu";
+  }
+  // The status bar takes the colour at the top of the picture on the phone.
+  for (const ph of document.querySelectorAll(".poster:not([hidden]) .screen")) {
+    const name = ph.querySelector("img").getAttribute("src").replace(".work/shots/", "").replace(".png", "");
+    const s = window.SHOTS[name];
+    const bar = ph.querySelector(".status");
+    bar.style.background = s.bar; bar.style.color = s.dark ? "#fff" : "#111";
+    ph.style.background = s.bar;
+  }
+</script>
+</body>
+</html>

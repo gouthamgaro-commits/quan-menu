@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/500.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/600.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/800.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/fraunces/opsz.css">
+<style>
+  :root { --cream: #f4efe4; --gold: #d9b04a; --muted: rgba(244, 239, 228, .62); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #100f0d; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--cream);
+    font-family: "Be Vietnam Pro", "WenQuanYi Zen Hei", "IPAGothic", sans-serif;
+    background: radial-gradient(980px 900px at 50% 66%, #2d2518 0%, rgba(45, 37, 24, 0) 72%), linear-gradient(180deg, #1b1915 0%, #0f0e0c 100%); }
+  .serif { font-family: "Fraunces Variable", Georgia, serif; }
+  #mark { position: absolute; left: 70px; top: 84px; font-weight: 650; font-size: 54px; letter-spacing: -0.02em; z-index: 20; }
+  #mark span, .logo span { color: #e5573f; }
+
+  /* Captions sit on a dark band at the top, so they stay readable over the phone when it zooms in */
+  #capbg { position: absolute; left: 0; right: 0; top: 0; height: 545px; z-index: 15;
+    background: linear-gradient(180deg, rgba(20, 18, 15, .96) 0%, rgba(20, 18, 15, .9) 72%, rgba(20, 18, 15, 0) 100%); }
+  #cap { position: absolute; left: 66px; right: 66px; top: 236px; text-align: center; z-index: 20; }
+  #cap .vi { font-weight: 800; font-size: 62px; line-height: 1.16; letter-spacing: -0.02em; text-wrap: balance; }
+  #cap .en { margin-top: 20px; font-weight: 500; font-size: 31px; line-height: 1.3; color: var(--muted); text-wrap: balance; }
+  #cap b { color: var(--gold); font-weight: 800; }
+  #cap .en b { color: var(--gold); font-weight: 700; }
+  #cap.hook .vi { font-size: 56px; }
+
+  /* The problem: a paper menu only in Vietnamese, and questions in four languages */
+  #paper { position: absolute; left: 540px; top: 1090px; width: 700px; padding: 54px 58px 50px; border-radius: 18px; z-index: 5;
+    background: #fbf6ea; color: #2a241d; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .06); }
+  #paper h3 { margin: 0 0 26px; text-align: center; font-weight: 650; font-size: 52px; letter-spacing: .04em; }
+  #paper .row { display: flex; align-items: baseline; gap: 12px; font-weight: 600; font-size: 31px; padding: 9px 0; }
+  #paper .dots { flex: 1; border-bottom: 3px dotted #b9ab92; transform: translateY(-8px); }
+  #paper .p { font-weight: 800; }
+  .q { position: absolute; z-index: 6; white-space: nowrap; font-weight: 800; font-size: 40px; padding: 18px 28px; border-radius: 30px;
+    background: var(--cream); color: #1a1917; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); }
+  .q::after { content: ""; position: absolute; bottom: -14px; left: 46px; border: 14px solid transparent; border-top-color: var(--cream); border-bottom: 0; }
+  .q.r::after { left: auto; right: 46px; }
+
+  /* The QR sticker on the paper menu, and the scan */
+  #sticker { position: absolute; left: 0; top: 0; width: 250px; padding: 18px 18px 15px; border-radius: 24px; z-index: 7; overflow: hidden; text-align: center;
+    background: #ffd23f; color: #1a1405; box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .65); }
+  #sticker small { display: block; font-weight: 800; font-size: 14.5px; letter-spacing: .08em; }
+  #sticker .sq { margin: 10px auto 9px; width: 172px; height: 172px; padding: 11px; border-radius: 14px; background: #fff; }
+  #sticker .sq svg { width: 100%; height: 100%; display: block; }
+  #sticker em { display: block; font-style: normal; font-weight: 700; font-size: 13.5px; }
+  #scanline { position: absolute; left: 22px; right: 22px; top: 0; height: 5px; border-radius: 3px; background: #e5573f; box-shadow: 0 0 22px 6px rgba(229, 87, 63, .55); opacity: 0; }
+  #brackets { position: absolute; left: 0; top: 0; width: 330px; height: 400px; z-index: 8; opacity: 0; }
+  #brackets i { position: absolute; width: 64px; height: 64px; border: 7px solid #f4efe4; }
+  #brackets i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 22px 0 0 0; }
+  #brackets i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 22px 0 0; }
+  #brackets i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 22px; }
+  #brackets i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 22px 0; }
+
+  /* The phone, drawn at 1× (a 390 × 844 screen under a 44 px status bar), then scaled */
+  #phone { position: absolute; left: 0; top: 0; width: 412px; height: 910px; padding: 11px; border-radius: 62px; background: #0b0b0b; transform-origin: 0 0; z-index: 10;
+    box-shadow: 0 0 0 2px #34312b, 0 60px 120px -30px rgba(0, 0, 0, .85), inset 0 0 0 1.5px rgba(255, 255, 255, .08); }
+  #screen { position: relative; width: 390px; height: 888px; border-radius: 52px; overflow: hidden; background: #f6f5f1; }
+  #island { position: absolute; top: 11px; left: 50%; width: 106px; height: 31px; margin-left: -53px; border-radius: 20px; background: #000; z-index: 50; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 40; display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 30px 0 38px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+  #status .ic { display: flex; gap: 6px; align-items: center; }
+  #status .sig { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  #status .sig i { width: 3px; background: currentColor; border-radius: 1px; }
+  #status .bat { width: 24px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; opacity: .9; }
+  #status .bat i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1.5px; }
+  #content { position: absolute; left: 0; top: 44px; width: 390px; height: 844px; overflow: hidden; }
+  #content img { position: absolute; left: 0; top: 0; width: 390px; height: 844px; opacity: 0; }
+  #tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; z-index: 60; opacity: 0;
+    background: rgba(28, 26, 23, .3); border: 3px solid rgba(255, 255, 255, .96); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+  #ring { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; z-index: 59; opacity: 0; border: 3px solid rgba(255, 255, 255, .92); }
+  #pill { position: absolute; z-index: 58; opacity: 0; translate: -50% 0; white-space: nowrap; display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px 9px 13px; border-radius: 99px; background: #1a1917; color: #f8f7f3; font-weight: 700; font-size: 14.5px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .5); }
+  #pill::before { content: ""; position: absolute; top: -7px; left: 50%; margin-left: -7px; border: 7px solid transparent; border-bottom-color: #1a1917; border-top: 0; }
+  #pill .eq { display: flex; gap: 2.5px; align-items: center; height: 20px; }
+  #pill .eq i { width: 3.5px; border-radius: 2px; background: var(--gold); }
+  #qrblur { position: absolute; z-index: 30; opacity: 0; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .18); }
+  #qrblur span { font-weight: 800; font-size: 17px; letter-spacing: .14em; color: #1a1917; background: #fff; padding: 7px 16px; border-radius: 99px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+
+  /* The end: the name, what it is, three promises, and a QR code to the live sample menu */
+  #end { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 70px; }
+  .logo { font-weight: 650; font-size: 168px; letter-spacing: -0.035em; line-height: 1; }
+  #end h2 { margin: 26px 0 0; font-weight: 800; font-size: 74px; line-height: 1.1; letter-spacing: -0.025em; }
+  #end .sub { margin-top: 18px; font-size: 33px; font-weight: 500; color: var(--muted); }
+  #end .checks { margin-top: 52px; display: grid; gap: 18px; justify-items: center; }
+  #end .checks div { display: inline-flex; align-items: center; gap: 14px; font-weight: 700; font-size: 34px; padding: 14px 28px 14px 18px; border-radius: 99px;
+    background: rgba(244, 239, 228, .07); border: 1.5px solid rgba(244, 239, 228, .14); }
+  #end .checks svg { width: 34px; height: 34px; color: var(--gold); }
+  #end .qrwrap { margin-top: 60px; display: flex; align-items: center; gap: 34px; text-align: left; }
+  #end .qr { width: 250px; height: 250px; padding: 20px; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .7); }
+  #end .qr svg { width: 100%; height: 100%; display: block; }
+  #end .qrtext b { display: block; font-weight: 800; font-size: 40px; line-height: 1.15; }
+  #end .qrtext span { display: block; margin-top: 10px; font-size: 27px; color: var(--muted); }
+  #end .url { margin-top: 18px; font-weight: 800; font-size: 29px; color: var(--gold); letter-spacing: .01em; }
+
+  /* 4:5 for feeds: everything a little smaller, the phone shorter */
+  #stage.f45 { height: 1350px; }
+  .f45 #mark { top: 52px; font-size: 46px; }
+  .f45 #capbg { height: 392px; }
+  .f45 #cap { top: 132px; }
+  .f45 #cap .vi { font-size: 50px; }
+  .f45 #cap.hook .vi { font-size: 47px; }
+  .f45 #cap .en { margin-top: 14px; font-size: 26px; }
+  .f45 .logo { font-size: 126px; }
+  .f45 #end h2 { margin-top: 16px; font-size: 60px; }
+  .f45 #end .sub { margin-top: 10px; font-size: 27px; }
+  .f45 #end .checks { margin-top: 32px; gap: 12px; }
+  .f45 #end .checks div { font-size: 27px; padding: 10px 22px 10px 14px; }
+  .f45 #end .checks svg { width: 27px; height: 27px; }
+  .f45 #end .qrwrap { margin-top: 38px; gap: 28px; }
+  .f45 #end .qr { width: 196px; height: 196px; padding: 15px; }
+  .f45 #end .qrtext b { font-size: 33px; }
+  .f45 #end .qrtext span { font-size: 23px; }
+  .f45 #end .url { font-size: 24px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="mark" class="serif">Quán<span>.</span></div>
+
+  <div id="paper">
+    <h3 class="serif">THỰC ĐƠN</h3>
+    <div class="row"><span>Cơm tấm sườn bì chả</span><span class="dots"></span><span class="p">45k</span></div>
+    <div class="row"><span>Bánh mì thịt</span><span class="dots"></span><span class="p">25k</span></div>
+    <div class="row"><span>Bún thịt nướng</span><span class="dots"></span><span class="p">40k</span></div>
+    <div class="row"><span>Phở bò tái</span><span class="dots"></span><span class="p">55k</span></div>
+    <div class="row"><span>Hủ tiếu Nam Vang</span><span class="dots"></span><span class="p">50k</span></div>
+    <div class="row"><span>Cà phê sữa đá</span><span class="dots"></span><span class="p">20k</span></div>
+  </div>
+  <div id="sticker"><small id="s-txt"></small><div class="sq" id="sq"></div><em>English · 한국어 · 中文 · 日本語</em><i id="scanline"></i></div>
+  <div id="brackets"><i></i><i></i><i></i><i></i></div>
+  <div class="q">What's this?</div>
+  <div class="q r">이게 뭐예요?</div>
+  <div class="q">这是什么？</div>
+  <div class="q">これは何？</div>
+
+  <div id="phone">
+    <div id="screen">
+      <div id="island"></div>
+      <div id="status"><span>9:41</span>
+        <span class="ic"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0M4 7a5.8 5.8 0 0 1 8 0"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>
+          <span class="bat"><i></i></span></span>
+      </div>
+      <div id="content">
+        <div id="tap"></div><div id="ring"></div>
+        <div id="pill"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span class="txt"></span></div>
+        <div id="qrblur"><span>MẪU · SAMPLE</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="capbg"></div>
+  <div id="cap"><div class="vi"></div><div class="en"></div></div>
+
+  <div id="end">
+    <div class="logo serif" data-at="25.9">Quán<span>.</span></div>
+    <h2 data-at="26.15" id="e-h2"></h2>
+    <div class="sub" data-at="26.35" id="e-sub"></div>
+    <div class="checks">
+      <div data-at="26.6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="e-chk"></span></div>
+      <div data-at="26.75"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="e-chk"></span></div>
+      <div data-at="26.9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="e-chk"></span></div>
+    </div>
+    <div class="qrwrap" data-at="27.15">
+      <div class="qr" id="qr"></div>
+      <div class="qrtext"><b id="e-qb"></b><span id="e-qs"></span><div class="url">quan-menu-indol.vercel.app</div></div>
+    </div>
+  </div>
+</div>
+<script src=".work/data.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>
