@@ -508,7 +508,8 @@ export default function Editor({ initial, demo, ai, siteUrl, email, rates, views
     // Café and tea shops get the drinks example; it is loaded on demand to keep the editor small.
     const ex = kind === "food" ? EXAMPLE_MENU : (await import("@/lib/demo-cafe")).EXAMPLE_CAFE;
     setName(ex.name); setArea(ex.area); setSlugTouched(false);
-    setDishes(structuredClone(ex.dishes));
+    // The sample's photos stay with the sample: a stall adds photos of its own dishes.
+    setDishes(structuredClone(ex.dishes).map((d) => ({ ...d, media: [] })));
     if (ex.toppings?.length && !toppings.length) setToppings(structuredClone(ex.toppings));
     touch();
     setS2({ msg: t.exampleLoaded });
