@@ -118,12 +118,12 @@ test("a client is given access to their store only: an invitation, a password, a
   const visit = await guest.newPage();
   await visit.goto(link);
   await expect(visit.getByRole("heading", { name: `Welcome to ${NAME}` })).toBeVisible();
-  await visit.getByLabel("New password").fill("Client-pass-2026!");
-  await visit.getByLabel("Confirm new password").fill("Client-pass-2026!");
+  await visit.getByLabel("New password", { exact: true }).fill("Client-pass-2026!");
+  await visit.getByLabel("Confirm new password", { exact: true }).fill("Client-pass-2026!");
   await visit.getByRole("button", { name: "Save password and open the admin" }).click();
   await visit.waitForURL(/\/admin$/);
   await expect(visit.getByLabel("Store", { exact: true })).toHaveCount(0);
-  await expect(visit.getByText(NAME).first()).toBeVisible();
+  await expect(visit.getByText(NAME).filter({ visible: true }).first()).toBeVisible();
   await visit.goto("/admin/stores");
   await expect(visit).toHaveURL(/\/admin\?denied=1$/);
   await guest.close();
@@ -144,7 +144,7 @@ test("a client is given access to their store only: an invitation, a password, a
   await signIn.fill("#password", "Client-pass-2026!");
   await signIn.getByRole("button", { name: "Sign in" }).click();
   await signIn.waitForURL(`${ORIGIN}/admin`);
-  await expect(signIn.getByText(NAME).first()).toBeVisible();
+  await expect(signIn.getByText(NAME).filter({ visible: true }).first()).toBeVisible();
   await own.close();
 });
 

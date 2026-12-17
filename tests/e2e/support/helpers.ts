@@ -82,9 +82,12 @@ export function orderLink(orderNumber: string, orderId: string) {
  */
 export async function placeOrder(method: "cod" | "razorpay", email: string, address: Record<string, string> = {}) {
   const sb = db();
+  // A piece of the home store's: the bag is the home store's (other stores' tests add their own).
+  const { data: home } = await sb.rpc("home_store_id");
   const { data: variant } = await sb
     .from("product_variants")
     .select("id, products!inner(status)")
+    .eq("store_id", home as string)
     .eq("is_active", true)
     .eq("products.status", "active")
     .gte("stock_quantity", 5)
