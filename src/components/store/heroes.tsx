@@ -321,8 +321,8 @@ export default function Hero({ variant, slide, storeName, tagline, extras = [], 
               </div>
               {picture ? (
                 <div className="zoom-media relative mx-auto aspect-[3/4] w-[min(52vw,15rem)] animate-float overflow-hidden rounded-card shadow-[0_34px_120px_-24px_var(--color-brand)] lg:w-[min(26vw,22rem)]">
-                  <CatalogImage src={picture} alt={slide?.image_alt || ""} fill priority fetchPriority="high" sizes="(min-width: 1024px) 22rem, 52vw" className="object-cover" />
-                  {pins(picture) && <LookDots pins={looks} />}
+                  {/* The banner's film plays in the card, where the card shows the banner's own picture. */}
+                  <HeroMedia image={picture} looks={pins(picture)} video={picture === image ? video : null} alt={slide?.image_alt || ""} priority sizes="(min-width: 1024px) 22rem, 52vw" className="object-cover" />
                 </div>
               ) : (
                 <div aria-hidden className="mx-auto size-40 animate-float rounded-full bg-brand/40 blur-2xl lg:size-72" />

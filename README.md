@@ -108,8 +108,10 @@ payment account and web address, and the platform's administrators create them f
   pictures that drift slower than the page, a Spotlight whose picture stays pinned while each
   collection's words pass by and the background changes colour (with dots at the side to jump
   between chapters), giant words sliding sideways, a mouse wheel that glides, and a curtain with
-  the store's name that opens the first visit. The opening banner can play a short silent film,
-  and a product can be shown as a 360° view the shopper turns by dragging. Nothing moves for
+  the store's name that opens the first visit. The opening banner can play a short silent film
+  (Neon plays it in its floating card); a banner with tagged pieces (shop the look) plays it once,
+  then fades back to the photo and its dots. A product can be shown as a 360° view the shopper
+  turns by dragging. Nothing moves for
   shoppers whose device asks for less motion, and films give way to the photo on slow or
   data-saving connections.
 - Home page sections in the manner of today's most talked-about shop sites: pieces hanging on a
@@ -1046,7 +1048,7 @@ don't replace testing with a keyboard and a screen reader.
 
 Latest local run, against the local database with the Gen Z sample catalog, its shoes and
 accessories drop and its banner's tagged pieces: typecheck clean, unit 178/178, integration 99/99,
-Playwright 46/46 against the
+Playwright 47/47 against the
 production build (`next build`),
 and the home, shop, product, bag, sign-in and collections pages of all twenty-one designs checked
 at 360, 390, 768, 1024 and 1280 px wide without horizontal scrolling. The accessibility checks

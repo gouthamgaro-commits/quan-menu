@@ -606,6 +606,9 @@ test("a WhatsApp chat button the owner can turn on, and the store's own icon", a
 test("a film in the opening banner, and the picture for shoppers who ask for less motion", async ({ page, browser }) => {
   const { data: before } = await db().from("store_settings").select("homepage").eq("id", 1).single();
   try {
+    // Without tagged pieces the film loops (with them it plays once: the test after the next).
+    const home = before!.homepage as { hero: Record<string, unknown>[] };
+    await db().from("store_settings").update({ homepage: { ...home, hero: home.hero.map((h, i) => (i === 0 ? { ...h, looks: [] } : h)) } }).eq("id", 1);
     await page.goto("/admin/settings?tab=homepage");
     await page.getByLabel("Video (optional): file").setInputFiles(join(__dirname, "fixtures/banner.webm"));
     await expect(page.locator("form video")).toHaveAttribute("src", /\/homepage\/.+\.webm$/);
@@ -677,6 +680,28 @@ test("shop the look: the owner tags pieces on the banner's photo, and their dots
     await sheet.getByRole("button", { name: "Add to bag" }).click();
     const bag = page.getByRole("dialog", { name: /^Your bag \(\d+\)$/ });
     await expect(bag.getByRole("link", { name: "White Bustier Corset Top" }).first()).toBeVisible();
+  } finally {
+    await db().from("store_settings").update({ homepage: before!.homepage }).eq("id", 1);
+  }
+});
+
+test("a banner with tagged pieces plays its film once, then rests on the photo with its dots", async ({ page }) => {
+  const { data: before } = await db().from("store_settings").select("homepage").eq("id", 1).single();
+  try {
+    await page.goto("/admin/settings?tab=homepage");
+    await page.getByLabel("Video (optional): file").setInputFiles(join(__dirname, "fixtures/banner.webm"));
+    await expect(page.locator("form video")).toHaveAttribute("src", /\/homepage\/.+\.webm$/);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Settings saved.").first()).toBeVisible();
+
+    // The film (two seconds) plays without the dots, fades back to the photo, and the dots appear.
+    await page.goto("/");
+    const dot = page.getByRole("button", { name: "White Bustier Corset Top: see the piece" });
+    await expect(page.locator("main video").first()).toHaveAttribute("src", /\/homepage\/.+\.webm$/);
+    await expect(dot).toHaveCount(0);
+    await expect(page.locator("main video")).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.getByRole("button", { name: "Pause the film" })).toHaveCount(0);
+    await expect(dot).toBeVisible();
   } finally {
     await db().from("store_settings").update({ homepage: before!.homepage }).eq("id", 1);
   }

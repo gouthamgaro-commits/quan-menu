@@ -16,7 +16,8 @@ function filmAllowed() {
  * A banner's picture, or its film: muted, looping and playing in place, over the picture,
  * which shows until the film can play and instead of it where films don't suit (see
  * filmAllowed). Moving pictures can always be paused. A picture's tagged pieces (shop the look)
- * show as dots on it; a film plays without them, as its frames needn't match the picture.
+ * show as dots on it, never over the film, whose frames needn't match the picture: a banner with
+ * tagged pieces plays its film once, then fades back to the picture and its dots.
  */
 export default function HeroMedia({
   image,
@@ -43,6 +44,8 @@ export default function HeroMedia({
   const [play, setPlay] = useState(false);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
+  const once = !!looks?.length;
+  const [ended, setEnded] = useState(false);
 
   useEffect(() => {
     if (video && filmAllowed()) setPlay(true);
@@ -74,27 +77,34 @@ export default function HeroMedia({
             ref={ref}
             src={video}
             muted
-            loop
+            loop={!once}
             playsInline
             autoPlay
             preload="auto"
             aria-hidden
             onCanPlay={() => setReady(true)}
             onError={() => setPlay(false)}
+            onEnded={() => {
+              // Played once: fade back to the picture, then hand over to its dots.
+              setEnded(true);
+              window.setTimeout(() => setPlay(false), 700);
+            }}
             data-parallax={parallax}
-            className={cx("absolute inset-0 size-full transition-opacity duration-700", className, ready ? "opacity-100" : "opacity-0")}
+            className={cx("absolute inset-0 size-full transition-opacity duration-700", className, ready && !ended ? "opacity-100" : "opacity-0")}
           />
-          <button
-            type="button"
-            onClick={toggle}
-            aria-pressed={paused}
-            aria-label="Pause the film"
-            className="absolute right-4 bottom-4 z-10 grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/60"
-          >
-            <svg viewBox="0 0 12 12" className="size-3" fill="currentColor" aria-hidden>
-              {paused ? <path d="M3 1.5v9l7.5-4.5z" /> : <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" />}
-            </svg>
-          </button>
+          {!ended && (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-pressed={paused}
+              aria-label="Pause the film"
+              className="absolute right-4 bottom-4 z-10 grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/60"
+            >
+              <svg viewBox="0 0 12 12" className="size-3" fill="currentColor" aria-hidden>
+                {paused ? <path d="M3 1.5v9l7.5-4.5z" /> : <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" />}
+              </svg>
+            </button>
+          )}
         </>
       )}
     </>
