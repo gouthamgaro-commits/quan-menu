@@ -44,7 +44,7 @@ export default function NewStoreForm({ vercel, taken, initial }: { vercel: boole
           }
           setError(null);
           toast([res.message ?? "Store created.", res.data.samples, res.data.domain].filter(Boolean).join(" "));
-          router.push(`/admin/stores/${res.data.id}?created=1`);
+          router.push(`/admin/stores/${res.data.id}?created=1${res.data.invite ? `&invite=${encodeURIComponent(res.data.invite)}` : ""}`);
         });
       }}
     >
@@ -110,7 +110,7 @@ export default function NewStoreForm({ vercel, taken, initial }: { vercel: boole
           value={v.owner_email}
           onChange={(e) => setV({ ...v, owner_email: e.target.value.trim() })}
           placeholder="Leave empty to own it yourself"
-          hint="They need an account first (they can sign up on any store). Owners manage the store's staff, settings and payment account."
+          hint="The client who'll run it, if not you. Without an account yet, they're invited from the store's page next. Owners see their store only, and manage its staff, settings and payment account."
         />
       </Card>
 

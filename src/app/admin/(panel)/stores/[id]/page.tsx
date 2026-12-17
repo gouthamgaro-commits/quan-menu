@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import GiveAccess from "@/components/admin/platform/GiveAccess";
 import OpenStoreButton from "@/components/admin/platform/OpenStoreButton";
 import StoreDetail from "@/components/admin/platform/StoreDetail";
 import { Card, PageHeader, Stat } from "@/components/admin/ui";
@@ -11,9 +12,11 @@ import { vercelDomainsReady } from "@/lib/vercel";
 
 export const metadata: Metadata = { title: "Store" };
 
-export default async function StorePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+export default async function StorePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; invite?: string }> }) {
   await requirePlatformPage();
-  const [{ id }, { created }] = await Promise.all([params, searchParams]);
+  const [{ id }, { created, invite: inviteParam }] = await Promise.all([params, searchParams]);
+  // The owner named in New store, who had no account yet: invited from here.
+  const invite = inviteParam && /^[^\s@]{1,64}@[^\s@]{1,190}$/.test(inviteParam) ? inviteParam : null;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { data: s } = await (await sessionClient(null)).rpc("platform_stores").eq("id", id).maybeSingle();
   if (!s) notFound();
@@ -41,6 +44,11 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         <Notice tone="success" className="mb-5">
           <p className="font-medium">{s.name} is ready. Next:</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
+            {invite ? (
+              <li><b>{invite}</b> doesn&apos;t have an account yet: give them access below, and send them the link it makes.</li>
+            ) : (
+              !owners.length && <li>Give its owner (the client who bought it) access below: they&apos;ll see this store&apos;s admin and no other.</li>
+            )}
             <li>Open its admin to add products, or ask its owner to.</li>
             {!host && <li>It has no web address yet, so customers can&apos;t visit it: add one under Web addresses. Until then, Preview store shows it to you.</li>}
             {host && !vercel && <li>Add <span className="font-mono">{host}</span> in Vercel › your project › Settings › Domains.</li>}
@@ -61,13 +69,19 @@ export default async function StorePage({ params, searchParams }: { params: Prom
           domains={domains}
           vercel={vercel}
         />
-        <Card title="Owners">
+        <Card title="Owners and access">
           {owners.length ? (
             <ul className="grid gap-1 text-sm">{owners.map((o) => <li key={o} className="truncate">{o}</li>)}</ul>
           ) : (
             <p className="text-sm text-taupe">No owners yet.</p>
           )}
-          <p className="mt-3 text-xs text-stone">Each store manages its own team: open its admin, then Staff &amp; roles. Platform administrators count as an owner everywhere.</p>
+          <div className="mt-4 border-t border-black/10 pt-4">
+            <p className="mb-3 text-sm font-medium">Give someone access</p>
+            <GiveAccess storeId={s.id} storeName={s.name} email={invite ?? ""} />
+          </div>
+          <p className="mt-4 text-xs text-stone">
+            People given access see this store&apos;s admin and no other. Its owners manage their own team too (its admin › Staff &amp; roles). Platform administrators count as an owner everywhere.
+          </p>
         </Card>
       </div>
     </>

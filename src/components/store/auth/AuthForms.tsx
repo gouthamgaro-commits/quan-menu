@@ -263,7 +263,8 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm() {
+/** Choosing a password once signed in by an emailed link; `next` is where to go after. */
+export function ResetPasswordForm({ next = "/account?password=updated", label = "Save new password" }: { next?: string; label?: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -282,7 +283,7 @@ export function ResetPasswordForm() {
         if (error) {
           return setError(/same|different/i.test(error.message) ? "Choose a password you haven't used before." : authMessage(error.message));
         }
-        router.replace("/account?password=updated");
+        router.replace(next);
         router.refresh();
       }}
     >
@@ -293,7 +294,7 @@ export function ResetPasswordForm() {
         <Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
       {error && <Notice tone="error">{error}</Notice>}
-      <Button type="submit" size="lg" busy={busy} className="w-full">Save new password</Button>
+      <Button type="submit" size="lg" busy={busy} className="w-full">{label}</Button>
     </form>
   );
 }

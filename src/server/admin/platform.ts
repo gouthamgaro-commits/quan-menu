@@ -1,10 +1,11 @@
 "use server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { getUser } from "@/lib/auth";
 import { fail, friendlyError, ok, type ActionResult } from "@/lib/errors";
 import { ADMIN_STORE_COOKIE, isPlatformAdmin, myStores } from "@/lib/store";
+import { supabaseService } from "@/lib/supabase/admin";
 import { sessionClient } from "@/lib/supabase/session";
 import { freshLook } from "@/lib/designs";
 import { STORE_TYPES, storeKind } from "@/lib/store-types";
@@ -84,7 +85,7 @@ async function copySamples(sb: NonNullable<Awaited<ReturnType<typeof platform>>>
  * delivery zone for India and the usual couriers, and (if asked) departments for what it sells
  * and a copy of the sample catalog.
  */
-export async function createStore(input: CreateStoreInput): Promise<ActionResult<{ id: string; domain: string | null; samples: string | null }>> {
+export async function createStore(input: CreateStoreInput): Promise<ActionResult<{ id: string; domain: string | null; samples: string | null; invite: string | null }>> {
   const sb = await platform();
   if (!sb) return fail("Only the platform's administrators can create stores.");
   const parsed = createSchema.safeParse(input);
@@ -92,13 +93,13 @@ export async function createStore(input: CreateStoreInput): Promise<ActionResult
   const p = parsed.data;
   const look = lookColumns(p.look ?? freshLook(await takenLooks()));
   const kind = storeKind(p.store_type);
-  const { data, error } = await sb.rpc("platform_create_store", {
+  const create = (ownerEmail: string) => sb.rpc("platform_create_store", {
     p: {
       name: p.name,
       slug: p.slug,
       order_prefix: p.order_prefix,
       hostname: p.hostname,
-      owner_email: p.owner_email,
+      owner_email: ownerEmail,
       tagline: p.tagline,
       colors: { text: look.primary_color, brand: look.brand_color, accent: look.accent_color, background: look.background_color },
       heading_font: look.heading_font,
@@ -111,6 +112,14 @@ export async function createStore(input: CreateStoreInput): Promise<ActionResult
       departments: p.departments ? kind.departments : [],
     },
   });
+  let { data, error } = await create(p.owner_email);
+  // An owner without an account yet: the store is made without them, and its page offers the
+  // invitation (Give access), which makes their account.
+  let invite: string | null = null;
+  if (error?.message === "no_such_user") {
+    invite = p.owner_email;
+    ({ data, error } = await create(""));
+  }
   if (error) return fail(friendlyError(error, "The store couldn't be created."));
   const id = data as string;
   // The store exists from here on: a problem with the extras is reported, not a failure.
@@ -119,7 +128,7 @@ export async function createStore(input: CreateStoreInput): Promise<ActionResult
   let domain: string | null = null;
   if (p.hostname && vercelDomainsReady()) domain = (await addVercelDomain(p.hostname)).message;
   changed(id);
-  return ok({ id, domain, samples }, `${p.name} is ready.`);
+  return ok({ id, domain, samples, invite }, `${p.name} is ready.`);
 }
 
 /** Gives a store the sample catalog, to try it out with products in place. */
@@ -193,4 +202,57 @@ export async function revokePlatformAdmin(userId: string): Promise<ActionResult<
   if (error) return fail(friendlyError(error));
   revalidatePath("/admin/stores");
   return ok(null, "Platform access removed. They keep their roles in each store.");
+}
+
+// --- Access for a store's people (a client who bought it, their team) -----------------------
+
+const accessSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).email("Enter their email address."),
+  role: z.enum(["owner", "admin", "staff"]),
+});
+
+/** The address the administrator is using now, which every store's admin answers at. */
+async function requestOrigin() {
+  const h = await headers();
+  const host = h.get("host");
+  if (!host) return null;
+  const local = /^(localhost|127\.0\.0\.1|[^:]+\.localhost)(:\d+)?$/.test(host);
+  return `${local ? "http" : "https"}://${host}`;
+}
+
+/**
+ * Gives someone a role at one store, and nowhere else: a client who bought the store (as its
+ * owner), or their team. Someone without an account gets one by invitation: a link, made once
+ * and shown only to the administrator, to send them (WhatsApp, email). It signs them in once,
+ * to choose a password, and opens the store's admin. Someone who has an account signs in with
+ * their own password: no link is ever made that signs in to an existing account.
+ */
+export async function giveStoreAccess(storeId: string, input: { email: string; role: string }): Promise<ActionResult<{ email: string; link: string | null }>> {
+  const sb = await platform();
+  if (!sb) return fail("Only the platform's administrators can give access to a store.");
+  if (!uuid.safeParse(storeId).success) return fail("Unknown store.");
+  const parsed = accessSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the form.");
+  const { email, role } = parsed.data;
+  const { data: store } = await sb.rpc("platform_stores").eq("id", storeId).maybeSingle();
+  if (!store) return fail("Unknown store.");
+
+  // An invitation makes the account, or (not yet accepted) replaces the last one's link; it is
+  // refused, with nothing made, once the account is in use.
+  let link: string | null = null;
+  const invited = await supabaseService().auth.admin.generateLink({ type: "invite", email });
+  if (invited.error) {
+    if (invited.error.code !== "email_exists") return fail("The invitation couldn't be made. Try again.");
+  } else {
+    const origin = await requestOrigin();
+    const { hashed_token, verification_type } = invited.data.properties;
+    if (!origin || !hashed_token) return fail("The invitation couldn't be made. Try again.");
+    link = `${origin}/auth/confirm?${new URLSearchParams({ token_hash: hashed_token, type: verification_type, next: "/admin/welcome" })}`;
+  }
+
+  // The role, at this store only (the database checks the caller is an owner there).
+  const { error } = await (await sessionClient(storeId)).rpc("grant_role", { p_email: email, p_role: role });
+  if (error) return fail(friendlyError(error, "Access couldn't be given."));
+  changed(storeId);
+  return ok({ email, link }, link ? `${email} is invited to ${store.name}.` : `${email} can now sign in to ${store.name}'s admin.`);
 }

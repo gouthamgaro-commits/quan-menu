@@ -398,7 +398,7 @@ multi-store update ran; add others on the same page.
 
 1. **Admin › All stores › New store:** its name, what it sells (see [Store types](#store-types)),
    the address customers will visit (a free `name.vercel.app`, or your own domain), the owner's
-   email (they need an account; leave it empty to own it yourself) and a starting look: one no
+   email (leave it empty to own it yourself) and a starting look: one no
    other store has (a design, palette and fonts), with **Shuffle** for another or a design of your
    choice. It starts with a delivery zone for all of India, Standard and Express rates, the usual
    couriers, sample policies, FAQ and email templates in the words of what it sells, to edit;
@@ -416,7 +416,16 @@ multi-store update ran; add others on the same page.
 3. **Supabase › Authentication › URL Configuration › Redirect URLs:** add `https://ADDRESS/**`,
    so sign-up, password-reset and Google sign-in come back to that store. (Without it, those
    links finish on the home store's address.)
-4. The owner adds products from the store's admin (the store switcher at the top of the admin
+4. **Give the client access** (the store's page › Owners and access): their email and a role
+   (owner, admin or staff). Someone without an account is invited: the page shows a one-time
+   link to send them (**Copy link** or **Send on WhatsApp**), which signs them in once to choose a
+   password (`/admin/welcome`) and opens the store's admin. Someone with an account just signs in
+   with their own password; no link is ever made that signs in to an existing account. Either
+   way they see this store's admin and no other (the store switcher lists only stores they work
+   at; the platform's pages refuse them). A link works once, for the email link lifetime set in
+   Supabase › Authentication (an hour by default); giving access again makes a new one and the
+   old one stops working. An owner named in step 1 without an account is invited from here.
+5. The owner adds products from the store's admin (the store switcher at the top of the admin
    sidebar, or **Open its admin** on the store's page) and, to take online payments, saves the
    store's Razorpay keys in **Settings › Payment accounts** and adds the webhook shown there.
    Cash on delivery works straight away.

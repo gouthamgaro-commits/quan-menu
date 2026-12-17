@@ -26,5 +26,7 @@ export async function GET(request: NextRequest) {
     }
     console.error("[auth/confirm]", error.message);
   }
+  // An invitation to a store's admin (next: /admin/...) that has expired or was used already.
+  if (next.startsWith("/admin")) return NextResponse.redirect(new URL("/admin/login?link=expired", url.origin));
   return NextResponse.redirect(new URL(`/login?error=link${type === "recovery" ? "&reset=1" : ""}`, url.origin));
 }

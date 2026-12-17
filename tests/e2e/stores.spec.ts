@@ -1,6 +1,7 @@
 // Multi-store: the platform's administrator creates a second shop from the admin, which
 // opens at its own web address with its own look, catalog, orders, staff view, Razorpay
-// account and webhook; it can be suspended and opened again.
+// account and webhook; gives the client who bought it access to it alone; it can be suspended
+// and opened again.
 import { createHmac, randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { OWNER } from "./support/env";
@@ -85,6 +86,66 @@ test("the platform's administrator creates a store, which opens at its own addre
   // And this store's product isn't in the main store.
   expect((await shop.goto(`/products/${state.slug}`))?.status()).toBe(404);
   await guest.close();
+});
+
+test("a client is given access to their store only: an invitation, a password, and that store's admin", async ({ browser }) => {
+  const client = `client-${run}@example.com`;
+  const admin = await owner(browser);
+  const page = await admin.newPage();
+  await page.goto(`/admin/stores/${state.storeId}`);
+  await page.getByLabel("Their email").fill(client);
+  await page.getByLabel("Role").selectOption("owner");
+  await page.getByRole("button", { name: "Give access" }).click();
+  const field = page.getByLabel("Their sign-in link");
+  await expect(field).toBeVisible();
+  const link = await field.inputValue();
+  expect(link).toMatch(/\/auth\/confirm\?token_hash=[^&]+&type=invite&next=%2Fadmin%2Fwelcome$/);
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=.+/);
+  await expect(page.locator("li", { hasText: client })).toBeVisible();
+
+  // Someone with an account signs in with their own password: no link is made for them.
+  const member = `member-${run}@example.com`;
+  await db().auth.admin.createUser({ email: member, password: "Member-pass-2026!", email_confirm: true });
+  await page.getByLabel("Their email").fill(member);
+  await page.getByLabel("Role").selectOption("staff");
+  await page.getByRole("button", { name: "Give access" }).click();
+  await expect(page.getByText(/already has an account/)).toBeVisible();
+  await expect(page.getByLabel("Their sign-in link")).toHaveCount(0);
+  await admin.close();
+
+  // The client opens the link, chooses a password and lands in their store's admin: no other store.
+  const guest = await browser.newContext();
+  const visit = await guest.newPage();
+  await visit.goto(link);
+  await expect(visit.getByRole("heading", { name: `Welcome to ${NAME}` })).toBeVisible();
+  await visit.getByLabel("New password").fill("Client-pass-2026!");
+  await visit.getByLabel("Confirm new password").fill("Client-pass-2026!");
+  await visit.getByRole("button", { name: "Save password and open the admin" }).click();
+  await visit.waitForURL(/\/admin$/);
+  await expect(visit.getByLabel("Store", { exact: true })).toHaveCount(0);
+  await expect(visit.getByText(NAME).first()).toBeVisible();
+  await visit.goto("/admin/stores");
+  await expect(visit).toHaveURL(/\/admin\?denied=1$/);
+  await guest.close();
+
+  // The link works once.
+  const late = await browser.newContext();
+  const again = await late.newPage();
+  await again.goto(link);
+  await expect(again).toHaveURL(/\/admin\/login\?link=expired$/);
+  await expect(again.getByText(/invitation link has expired or was used already/)).toBeVisible();
+  await late.close();
+
+  // Their password works at their store's own address.
+  const own = await browser.newContext();
+  const signIn = await own.newPage();
+  await signIn.goto(`${ORIGIN}/admin/login`);
+  await signIn.fill("#email", client);
+  await signIn.fill("#password", "Client-pass-2026!");
+  await signIn.getByRole("button", { name: "Sign in" }).click();
+  await signIn.waitForURL(`${ORIGIN}/admin`);
+  await expect(signIn.getByText(NAME).first()).toBeVisible();
+  await own.close();
 });
 
 test("a shopper orders from the new store; only that store's admin shows the order", async ({ browser }) => {

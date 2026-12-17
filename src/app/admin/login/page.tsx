@@ -7,7 +7,7 @@ import { signOut } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ next?: string; denied?: string }> }) {
+export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ next?: string; denied?: string; link?: string }> }) {
   const sp = await searchParams;
   const [user, role] = await Promise.all([getUser(), getRole()]);
   if (user && role) redirect(safeNext(sp.next, "/admin"));
@@ -24,7 +24,17 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
               <form action={signOut}><button className="underline">Sign out</button></form>
             </div>
           ) : (
-            <LoginForm next={safeNext(sp.next, "/admin")} admin notice={sp.denied ? "That account doesn't have staff access." : null} />
+            <LoginForm
+              next={safeNext(sp.next, "/admin")}
+              admin
+              notice={
+                sp.denied
+                  ? "That account doesn't have staff access."
+                  : sp.link
+                    ? "That invitation link has expired or was used already. Sign in if you've chosen a password, or ask for a new link."
+                    : null
+              }
+            />
           )}
         </div>
         <p className="mt-6 text-center text-xs text-stone"><a href="/" className="underline">Back to the store</a></p>
