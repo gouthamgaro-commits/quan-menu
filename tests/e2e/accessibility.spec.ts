@@ -3,7 +3,7 @@
 // reader testing is still needed before launch.
 import { test, type Page } from "@playwright/test";
 import { OWNER } from "./support/env";
-import { db, expectAccessible } from "./support/helpers";
+import { db, expectAccessible, homeStoreId } from "./support/helpers";
 
 async function audit(page: Page, path: string) {
   await page.goto(path);
@@ -12,7 +12,7 @@ async function audit(page: Page, path: string) {
 
 test.describe("storefront", () => {
   test("home, listing, product, cart, checkout and sign-in pages", async ({ page }) => {
-    const { data } = await db().from("products").select("slug").eq("status", "active").lte("published_at", new Date().toISOString()).limit(1).single();
+    const { data } = await db().from("products").select("slug").eq("store_id", await homeStoreId()).eq("status", "active").lte("published_at", new Date().toISOString()).limit(1).single();
     for (const path of ["/", "/shop", "/category/women", `/products/${data!.slug}`, "/brands", "/collections", "/cart", "/login", "/signup", "/orders/lookup", "/contact", "/faq", "/pages/returns"]) {
       await audit(page, path);
     }
@@ -28,8 +28,9 @@ test.describe("storefront", () => {
 test.describe("admin", () => {
   test.use({ storageState: OWNER.state });
   test("dashboard, catalog, orders and settings pages", async ({ page }) => {
-    const { data: product } = await db().from("products").select("id").limit(1).single();
-    const { data: order } = await db().from("orders").select("order_number").limit(1).maybeSingle();
+    const home = await homeStoreId();
+    const { data: product } = await db().from("products").select("id").eq("store_id", home).limit(1).single();
+    const { data: order } = await db().from("orders").select("order_number").eq("store_id", home).limit(1).maybeSingle();
     const paths = [
       "/admin", "/admin/products", "/admin/products/new", `/admin/products/${product!.id}`, "/admin/products/import", "/admin/inventory",
       "/admin/collections", "/admin/media", "/admin/orders", "/admin/customers", "/admin/discounts", "/admin/shipping", "/admin/settings",

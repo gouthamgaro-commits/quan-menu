@@ -1,8 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import Aisle from "@/components/store/Aisle";
+import Archive from "@/components/store/Archive";
 import Bento from "@/components/store/Bento";
 import Doors, { type Doorway } from "@/components/store/Doors";
 import Drop from "@/components/store/Drop";
+import Edit from "@/components/store/Edit";
 import IndexList from "@/components/store/IndexList";
 import Lookbook from "@/components/store/Lookbook";
 import Moodboard from "@/components/store/Moodboard";
@@ -156,6 +158,8 @@ export default async function Home() {
         ])
       ).filter((x): x is Story => !!x)
     : [];
+  // The archive (Concrete): every piece, newest first, fetched only where the page shows it.
+  const archive = order.includes("archive") ? pictured((await searchProducts({ sort: "newest", limit: 24 })).items) : [];
   // Shop by vibe: the featured collections' pieces, fetched only where the page shows them.
   const vibes: Vibe[] = order.includes("vibes")
     ? await Promise.all(
@@ -258,6 +262,8 @@ export default async function Home() {
     swipe: () => <SwipeStack products={chosen} />,
     pool: () => <Pool products={chosen} />,
     lineup: () => <Lineup storeName={settings.store_name} collections={data.trending} brands={data.brands} />,
+    edit: () => <Edit products={newest} eyebrow={season} />,
+    archive: () => <Archive products={archive} currency={settings.currency} />,
     story: () => <StorySection settings={settings} variant={design.key} />,
     recommended: () => <RecentlyViewed title="Recommended for you" mode="recommend" />,
     newsletter: () => <NewsletterSection variant={design.key} title={kind.words.newsletter} text={kind.words.newsletterText} />,

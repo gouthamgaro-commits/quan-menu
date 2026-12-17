@@ -110,7 +110,7 @@ export default function Hero({ variant, slide, storeName, tagline, extras = [], 
             <HeroMedia image={image} looks={pins(image)} video={video} alt={slide.image_alt || ""} priority sizes="100vw" parallax={0.12} className="hero-settle object-cover" />
           </div>
           <div className="container-page relative -mt-24 md:absolute md:inset-x-0 md:bottom-10 md:mt-0">
-            <div className="max-w-md bg-ivory p-6 md:p-9">
+            <div data-look-avoid="box" className="max-w-md bg-ivory p-6 md:p-9">
               {slide.eyebrow && <p className="text-[11px] tracking-[0.18em] text-taupe uppercase">{slide.eyebrow}</p>}
               <h1 className="mt-3 font-serif text-4xl leading-[1.05] md:text-5xl">{slide.heading}</h1>
               {slide.subheading && <p className="mt-3 text-sm leading-relaxed text-taupe">{slide.subheading}</p>}
@@ -243,7 +243,7 @@ export default function Hero({ variant, slide, storeName, tagline, extras = [], 
           <div className="zoom-stage absolute inset-0">
             <HeroMedia image={image} looks={pins(image)} video={video} alt={slide.image_alt || ""} priority sizes="100vw" parallax={0.15} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/45" />
-            <div className="zoom-copy container-page absolute inset-x-0 bottom-0 pb-14 md:pb-20">
+            <div data-look-avoid className="zoom-copy container-page absolute inset-x-0 bottom-0 pb-14 md:pb-20">
               {slide.eyebrow && <p className="text-[11px] tracking-[0.4em] uppercase opacity-80">{slide.eyebrow}</p>}
               <h1 data-rise="load" className="mt-4 max-w-5xl font-serif text-[clamp(2.6rem,8vw,7.5rem)] leading-[0.92]"><Rise text={slide.heading} /></h1>
               {slide.subheading && <p className="mt-5 max-w-lg text-sm leading-relaxed opacity-85">{slide.subheading}</p>}
@@ -276,7 +276,7 @@ export default function Hero({ variant, slide, storeName, tagline, extras = [], 
           <div className="zoom-stage absolute inset-0">
             <HeroMedia image={image} looks={pins(image)} video={video} alt={slide.image_alt || ""} priority sizes="100vw" parallax={0.18} />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/50" />
-            <div className="zoom-copy absolute inset-0 grid place-items-center px-6 text-center">
+            <div data-look-avoid className="zoom-copy absolute inset-0 grid place-items-center px-6 text-center">
               <div>
                 {slide.eyebrow && <p className="animate-fade-in text-[11px] tracking-[0.35em] uppercase opacity-90">{slide.eyebrow}</p>}
                 <h1 data-rise="load" className="mt-5 animate-fade-in font-serif text-[clamp(3rem,9vw,8.5rem)] leading-[0.95] [animation-delay:150ms]"><Rise text={slide.heading} /></h1>
@@ -831,6 +831,78 @@ export default function Hero({ variant, slide, storeName, tagline, extras = [], 
                 </span>
               </div>
             )}
+          </div>
+        </section>
+      );
+    }
+
+    case "campaign": {
+      // A fashion house's campaign: two tall photographs side by side on wide screens (the banner's
+      // own and the store's next picture), one on phones, with a quiet caption across their foot.
+      if (!slide || !image) {
+        return (
+          <section className="container-page py-24 text-center md:py-36">
+            <p className="text-[11px] font-medium tracking-[0.28em] uppercase">{storeName}</p>
+            <h1 className="mx-auto mt-6 max-w-4xl font-serif text-5xl leading-[1.02] md:text-7xl">{heading}</h1>
+            <Link href="/shop?sort=newest" className="maison-cta mt-10 inline-flex">Shop new arrivals</Link>
+          </section>
+        );
+      }
+      const second = extras.find((x): x is string => !!x && x !== image) ?? null;
+      return (
+        <section className="maison-campaign relative">
+          <div className={cx("grid h-[86svh] min-h-[32rem] md:h-[min(92svh,62rem)]", second && "md:grid-cols-2")}>
+            <div className="relative overflow-hidden bg-bone">
+              <HeroMedia image={image} looks={pins(image)} video={video} alt={slide.image_alt || ""} priority sizes={second ? "(min-width: 768px) 50vw, 100vw" : "100vw"} className="hero-settle object-cover object-[50%_28%]" />
+            </div>
+            {second && (
+              <div className="relative hidden overflow-hidden bg-bone md:block">
+                <CatalogImage src={second} alt="" fill sizes="50vw" className="hero-settle object-cover object-[50%_28%]" />
+              </div>
+            )}
+          </div>
+          <div aria-hidden className="maison-scrim pointer-events-none absolute inset-0" />
+          <div data-look-avoid className="pointer-events-none absolute inset-x-0 bottom-0 pb-10 text-center text-white md:pb-14">
+            <div className="container-page">
+              {slide.eyebrow && <p className="text-[11px] font-medium tracking-[0.3em] uppercase">{slide.eyebrow}</p>}
+              <h1 className="mx-auto mt-4 max-w-4xl font-serif text-[clamp(2.6rem,6vw,5.75rem)] leading-[1]">{slide.heading}</h1>
+              {slide.subheading && <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/85">{slide.subheading}</p>}
+              <Ctas slide={slide} className="pointer-events-auto mt-7 justify-center gap-x-10" primary="maison-cta" secondary="maison-cta maison-cta-quiet" />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    case "billboard": {
+      // Streetwear's billboard: the photo full-bleed and the heading in giant condensed capitals
+      // across its foot, with the drop's label lit and square buttons.
+      if (!slide || !image) {
+        return (
+          <section className="concrete-billboard bg-black text-white">
+            <div className="container-page py-20 md:py-28">
+              <p className="concrete-live"><span aria-hidden className="concrete-dot" />New drop</p>
+              <h1 className="concrete-headline mt-5 font-serif text-[clamp(3.4rem,12vw,11rem)] leading-[0.84] uppercase">{heading}</h1>
+              <Link href="/shop?sort=newest" className="concrete-btn mt-8">Shop the drop</Link>
+            </div>
+          </section>
+        );
+      }
+      return (
+        <section className="concrete-billboard relative overflow-hidden bg-black text-white">
+          <div className="relative h-[88svh] min-h-[34rem]">
+            <HeroMedia image={image} looks={pins(image)} video={video} alt={slide.image_alt || ""} priority sizes="100vw" className="hero-settle object-cover object-[50%_25%]" />
+            <div aria-hidden className="concrete-shade pointer-events-none absolute inset-0" />
+            <div data-look-avoid className="pointer-events-none absolute inset-x-0 bottom-0 pb-7 md:pb-10">
+              <div className="container-page">
+                <p className="concrete-live"><span aria-hidden className="concrete-dot" />{slide.eyebrow || "New drop"}</p>
+                <h1 className="concrete-headline mt-4 font-serif text-[clamp(3.2rem,11vw,10.5rem)] leading-[0.84] uppercase">{slide.heading}</h1>
+                <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+                  {slide.subheading && <p className="max-w-sm text-sm leading-relaxed text-white/80">{slide.subheading}</p>}
+                  <Ctas slide={slide} className="pointer-events-auto gap-2" primary="concrete-btn" secondary="concrete-btn concrete-btn-line" />
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       );

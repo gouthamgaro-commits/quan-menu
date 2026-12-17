@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { objectPosition, placeOnCover, tagPlace } from "./looks";
+import { clearOfText, objectPosition, placeOnCover, tagPlace } from "./looks";
 
 describe("placing a shop-the-look dot on a cropped picture", () => {
   it("leaves a spot where it is when the frame has the picture's shape", () => {
@@ -42,6 +42,37 @@ describe("placing a shop-the-look dot on a cropped picture", () => {
     expect(objectPosition("20px 30%")).toEqual({ x: 0.5, y: 0.3 });
     expect(objectPosition("")).toEqual({ x: 0.5, y: 0.5 });
     expect(objectPosition(undefined)).toEqual({ x: 0.5, y: 0.5 });
+  });
+});
+
+describe("keeping a dot clear of the words over the picture", () => {
+  const layer = { w: 400, h: 800 };
+  // A caption across the picture's foot: an eyebrow, then a heading.
+  const eyebrow = { left: 120, top: 500, right: 280, bottom: 516 };
+  const heading = { left: 40, top: 530, right: 360, bottom: 640 };
+
+  it("leaves a dot that is clear of the words where it is", () => {
+    expect(clearOfText({ left: 50, top: 30 }, [eyebrow, heading], layer)).toEqual({ left: 50, top: 30 });
+    // Beside the heading, not on it.
+    expect(clearOfText({ left: 95, top: 72 }, [heading], layer)).toEqual({ left: 95, top: 72 });
+  });
+
+  it("lifts a dot on a caption in the picture's lower half above it, past every line in its way", () => {
+    // On the heading: above it lies the eyebrow, so the dot goes above that too.
+    const at = clearOfText({ left: 50, top: 72 }, [eyebrow, heading], layer);
+    expect(at).toEqual({ left: 50, top: ((500 - 16) / 800) * 100 });
+    // Off to the side of the eyebrow, only the heading is in the way.
+    expect(clearOfText({ left: 15, top: 72 }, [eyebrow, heading], layer)).toEqual({ left: 15, top: ((530 - 16) / 800) * 100 });
+  });
+
+  it("drops a dot on words in the picture's upper half below them", () => {
+    const top = { left: 40, top: 60, right: 360, bottom: 120 };
+    expect(clearOfText({ left: 50, top: 10 }, [top], layer)).toEqual({ left: 50, top: ((120 + 16) / 800) * 100 });
+  });
+
+  it("leaves a dot where it was when clearing the words would take it off the picture", () => {
+    const tall = { left: 0, top: 10, right: 400, bottom: 790 };
+    expect(clearOfText({ left: 50, top: 50 }, [tall], layer)).toEqual({ left: 50, top: 50 });
   });
 });
 

@@ -219,6 +219,16 @@ export const PALETTES: Palette[] = [
   palette("holi", "Holi brights", "#24123f", "#7c2df0", "#ff2d87", "#fff7e6"),
   palette("laser", "Laser show", "#ecfbff", "#22e1ff", "#ff3df2", "#0a0920"),
   palette("sunburn", "Sunburn", "#2a1004", "#d63a00", "#7c2df0", "#fff1e0"),
+  // Maison: premium fashion
+  palette("maison-ivory", "Ink on ivory", "#141414", "#141414", "#8a6a43", "#faf8f4"),
+  palette("maison-noir", "Maison noir", "#f4f0e8", "#f4f0e8", "#c9a96e", "#0e0e0e"),
+  palette("maison-bone", "Espresso and bone", "#2a221c", "#2a221c", "#946a45", "#f1ebe2"),
+  palette("maison-sage", "Sage and cream", "#1b2620", "#2c4a3b", "#8a6a3c", "#f5f4ee"),
+  // Concrete: premium streetwear
+  palette("concrete-mono", "Concrete", "#0b0b0b", "#0b0b0b", "#d40a00", "#efefec"),
+  palette("concrete-night", "Night shift", "#f1f1ee", "#f1f1ee", "#ff4b2b", "#0a0a0a"),
+  palette("concrete-signal", "Signal orange", "#111111", "#ff4f00", "#111111", "#f5f5f2"),
+  palette("concrete-olive", "Army surplus", "#14160f", "#3b4a2a", "#b4511b", "#ebeae2"),
 ];
 
 export const paletteByKey = (key: string) => PALETTES.find((p) => p.key === key);

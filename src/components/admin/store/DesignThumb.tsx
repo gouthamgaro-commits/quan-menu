@@ -232,6 +232,22 @@ export default function DesignThumb({
             </div>
           </div>
         );
+      case "maison":
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, height: 22, padding: "0 5%", borderBottom: `1px solid ${mix(colors.background, colors.text, 0.14)}`, background: c("ivory") }}>
+            {logo(8)}
+            <span style={{ display: "flex", flex: 1, justifyContent: "center", gap: 6 }}>{[0, 1, 2, 3, 4].map((i) => line("6%", 1.5, c("ink"), { opacity: 0.6 }, i))}</span>
+            {line("7%", 2)}
+          </div>
+        );
+      case "bar":
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 7, height: 20, padding: "0 5%", background: c("ink") }}>
+            {logo(9, c("ivory"))}
+            <span style={{ display: "flex", flex: 1, gap: 5 }}>{[0, 1, 2, 3].map((i) => line("8%", 2.5, c("ivory"), { opacity: 0.85 }, i))}</span>
+            {line("7%", 3, c("ivory"))}
+          </div>
+        );
       case "wristband":
         return (
           <div style={{ borderBottom: `1px solid ${c("ink")}`, background: c("paper") }}>
@@ -476,6 +492,23 @@ export default function DesignThumb({
             <span style={{ position: "relative", width: "32%", aspectRatio: "1", padding: 3, borderRadius: 99, background: "conic-gradient(from 210deg, #f5f7fa, #9aa3ad, #ffffff, #6b7480, #e9edf2, #8d96a0, #f5f7fa)" }}><span style={{ display: "block", height: "100%", borderRadius: 99, background: photo }} /></span>
           </div>
         );
+      case "campaign":
+        return (
+          <div style={{ position: "relative", display: "flex", height: "44%" }}>
+            <div style={{ flex: 1, background: photo }} />
+            <div style={{ flex: 1, background: photo, filter: "brightness(0.9)" }} />
+            <div style={{ position: "absolute", inset: "auto 0 9% 0", display: "grid", justifyItems: "center" }}>{heroText("#ffffff", "center", 13)}</div>
+          </div>
+        );
+      case "billboard":
+        return (
+          <div style={{ position: "relative", height: "44%", background: `linear-gradient(180deg, transparent 30%, rgba(0,0,0,.55)), ${photo}` }}>
+            <div style={{ position: "absolute", inset: "auto 6% 9% 6%" }}>
+              <span style={{ display: "block", width: 22, height: 5, background: "#ffffff" }} />
+              <span style={{ ...face, display: "block", marginTop: 3, fontSize: 22, lineHeight: 0.85, color: "#ffffff", fontWeight: 700, textTransform: "uppercase" }}>New drop</span>
+            </div>
+          </div>
+        );
       case "poster":
         return (
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "6%", height: "44%", padding: "0 6%", overflow: "hidden", background: colors.background }}>
@@ -647,6 +680,22 @@ export default function DesignThumb({
             {img("4 / 5", 5)}
             {line("60%", 2)}
             <span style={{ width: "34%", height: 5, borderRadius: 99, background: "linear-gradient(180deg, #ffffff, #c8ced6)", border: `1px solid ${c("line")}` }} />
+          </div>
+        );
+      case "runway":
+        return (
+          <div style={{ display: "grid", gap: 3 }}>
+            {img("3 / 4", 0)}
+            {line("70%", 2)}
+            {line("30%", 2, c("taupe"))}
+          </div>
+        );
+      case "plate":
+        return (
+          <div style={{ display: "grid", gap: 3 }}>
+            <div style={{ padding: 3, background: mix(colors.background, colors.text, 0.07) }}>{img("4 / 5", 0)}</div>
+            {line("72%", 3)}
+            {line("34%", 2, c("taupe"))}
           </div>
         );
       case "pass":

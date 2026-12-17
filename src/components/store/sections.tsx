@@ -400,6 +400,54 @@ export function Departments({ departments, variant, browse = "Find your fit", ea
         </section>
       );
 
+    case "spreads":
+      // Departments as a fashion magazine's spreads: the first two large, side by side on wide
+      // screens, the rest smaller beneath, each named in the display face.
+      return (
+        <section className="container-page mt-20 md:mt-32">
+          <SectionHeader eyebrow="The departments" title={browse} />
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-6 md:gap-x-5 md:gap-y-14">
+            {departments.map((d, i) => (
+              <li key={d.id} data-reveal className={cx(i === 0 ? "col-span-2 md:col-span-3" : i === 1 ? "md:col-span-3" : "md:col-span-2")}>
+                <Link href={`/category/${d.slug}`} className="maison-spread group block">
+                  <span className={cx("relative block overflow-hidden bg-bone", i === 0 ? "aspect-[4/5] md:aspect-[3/4]" : "aspect-[3/4]")}>
+                    {image(d, i < 2 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 33vw, 50vw", "group-hover:scale-[1.03]", i < 2)}
+                  </span>
+                  <span className="mt-4 flex items-baseline justify-between gap-3">
+                    <span className={cx("font-serif leading-none", i < 2 ? "text-2xl md:text-[2.1rem]" : "text-xl md:text-2xl")}>{d.name}</span>
+                    <span aria-hidden className="maison-shop shrink-0 text-[10px] font-medium tracking-[0.24em] uppercase">Shop</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+
+    case "billboards":
+      // Departments as full-width billboards, edge to edge: the photo dimmed, the name in giant
+      // capitals with its number, the photo brightening as the shopper points at it.
+      return (
+        <section className="mt-16 md:mt-24">
+          <div className="container-page">
+            <SectionHeader eyebrow="Departments" title={browse} />
+          </div>
+          <ul className="grid gap-1.5">
+            {departments.map((d, i) => (
+              <li key={d.id} data-reveal>
+                <Link href={`/category/${d.slug}`} className="concrete-board group relative block h-[40vw] max-h-[26rem] min-h-[10.5rem] overflow-hidden bg-black">
+                  {image(d, "100vw", "object-[50%_32%] opacity-60 group-hover:scale-[1.04] group-hover:opacity-80", i < 2)}
+                  <span className="container-page absolute inset-0 flex items-center justify-between gap-4 text-white">
+                    <span className="font-serif text-[clamp(2.6rem,9vw,8rem)] leading-none uppercase">{d.name}</span>
+                    <span aria-hidden className="concrete-board-go font-mono text-xs tracking-[0.12em] uppercase">[{String(i + 1).padStart(2, "0")}] Shop →</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+
     case "stages":
       // Departments as the stages of a festival, each with its sign and number.
       return (

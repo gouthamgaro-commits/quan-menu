@@ -1,4 +1,4 @@
-// Store designs: each of the twenty-one builds the storefront its own way and stays accessible;
+// Store designs: each of the twenty-three builds the storefront its own way and stays accessible;
 // "Preview on the store" shows an unsaved look only in the browser that opens the signed
 // link; the home page follows the store's own section order; the WhatsApp chat button and
 // each store's own icon; a film in the opening banner; shop the look on its photo; stories; a
@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { OWNER } from "./support/env";
-import { db, expectAccessible } from "./support/helpers";
+import { db, expectAccessible, homeStoreId } from "./support/helpers";
 
 test.use({ storageState: OWNER.state });
 test.describe.configure({ mode: "serial" });
@@ -291,7 +291,55 @@ const DESIGNS: { name: string; key: string; home: (p: Page) => Promise<void>; sh
       await expect(p.locator("[data-design]")).toHaveAttribute("data-card", "pass");
     },
   },
+  {
+    name: "Maison",
+    key: "maison",
+    home: async (p) => {
+      await expect(p.locator(".maison-header")).toBeVisible();
+      await expect(p.locator(".maison-campaign")).toBeVisible();
+      await dotsClearOfHeading(p);
+      // The edit: the newest pieces laid out like a magazine spread, each a way into the piece.
+      const edit = p.getByRole("region", { name: "The edit" });
+      await expect(edit.locator("figure a").first()).toHaveAttribute("href", /^\/products\//);
+      await expect(p.locator("[data-design]")).toHaveAttribute("data-card", "runway");
+    },
+  },
+  {
+    name: "Concrete",
+    key: "concrete",
+    home: async (p) => {
+      await expect(p.locator(".concrete-header")).toBeVisible();
+      await expect(p.locator(".concrete-billboard")).toBeVisible();
+      await dotsClearOfHeading(p);
+      // The archive: every piece on one wall of photos, each a way into the piece.
+      const archive = p.getByRole("region", { name: "The archive" });
+      await expect(archive.getByRole("link").nth(1)).toHaveAttribute("href", /^\/products\//);
+      await expect(p.locator("[data-design]")).toHaveAttribute("data-card", "plate");
+    },
+  },
 ];
+
+/**
+ * The banner's shop-the-look dots (the sample banner tags two pieces) sit on the photo, never on
+ * the heading's words over it. Checked once the banner has settled and its fonts have arrived.
+ */
+async function dotsClearOfHeading(p: Page) {
+  await expect(p.locator("main .look-dot").first()).toBeVisible();
+  await p.locator("main .look-layer").first().evaluate((layer) => Promise.all(layer.getAnimations().map((a) => a.finished)));
+  const onWords = await p.locator("main h1").first().evaluate(async (heading) => {
+    await document.fonts.ready;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const lines = document.createRange();
+    lines.selectNodeContents(heading);
+    const boxes = [...lines.getClientRects()];
+    return [...document.querySelectorAll("main .look-dot")].filter((dot) => {
+      const r = dot.getBoundingClientRect();
+      const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+      return boxes.some((b) => x > b.left && x < b.right && y > b.top && y < b.bottom);
+    }).length;
+  });
+  expect(onWords, "dots on the heading's words").toBe(0);
+}
 
 /** Picks a design in Settings › Appearance and opens "Preview on the store" in a new tab. */
 async function preview(page: Page, context: BrowserContext, name: string) {
@@ -303,7 +351,7 @@ async function preview(page: Page, context: BrowserContext, name: string) {
 
 test("each design builds the store its own way, and every one stays accessible", async ({ page, context, browser }) => {
   test.setTimeout(360_000);
-  const { data: product } = await db().from("products").select("slug").eq("status", "active").lte("published_at", new Date().toISOString()).limit(1).single();
+  const { data: product } = await db().from("products").select("slug").eq("store_id", await homeStoreId()).eq("status", "active").lte("published_at", new Date().toISOString()).limit(1).single();
   await page.goto("/admin/settings?tab=appearance");
   for (const d of DESIGNS) {
     const tab = await preview(page, context, d.name);

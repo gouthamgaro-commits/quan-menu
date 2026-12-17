@@ -46,6 +46,26 @@ export function objectPosition(value: string | null | undefined): { x: number; y
   return { x: x ?? 0.5, y: y ?? 0.5 };
 }
 
+type Rect = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * A dot's spot (percent of a w×h layer) moved clear of the words over the picture (`words`: boxes
+ * in px from the layer's corner): out of any box it lands in, up past the box when the box sits in
+ * the picture's lower half, down past it otherwise. A dot that can't clear the words without
+ * leaving the picture stays where it was. `gap` is the room kept round a dot's centre.
+ */
+export function clearOfText(at: { left: number; top: number }, words: Rect[], layer: Size, gap = 16): { left: number; top: number } {
+  const x = (at.left / 100) * layer.w;
+  let y = (at.top / 100) * layer.h;
+  for (let moves = 0; moves <= words.length; moves++) {
+    const hit = words.find((b) => x > b.left - gap && x < b.right + gap && y > b.top - gap && y < b.bottom + gap);
+    if (!hit) return { left: at.left, top: (y / layer.h) * 100 };
+    y = (hit.top + hit.bottom) / 2 > layer.h / 2 ? hit.top - gap : hit.bottom + gap;
+    if (y < gap || y > layer.h - gap) return at;
+  }
+  return at;
+}
+
 type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 
 /**

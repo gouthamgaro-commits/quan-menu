@@ -11,6 +11,12 @@ export const env = loadEnv();
 /** Service-role client for checking what the database holds (tests only). */
 export const db = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
+/** The store the test server shows: other stores' tests leave their own products and orders behind. */
+export async function homeStoreId() {
+  const { data } = await db().rpc("home_store_id");
+  return data as string;
+}
+
 /** Replaces Razorpay Checkout with a stub that pays (or fails) through the local mock API. */
 export async function stubRazorpay(context: BrowserContext, outcome: "captured" | "failed" | "dismiss") {
   const stub = readFileSync("tests/e2e/support/razorpay-checkout-stub.js", "utf8");

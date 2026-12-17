@@ -15,12 +15,12 @@ import {
   type ThemeColors,
 } from "./theme";
 
-export const DESIGN_KEYS = ["atelier", "nordic", "bazaar", "boutique", "heritage", "noir", "cinema", "neon", "drop", "y2k", "zine", "orbit", "puff", "prism", "arcade", "museum", "popup", "iso", "deck", "liquid", "festival"] as const;
+export const DESIGN_KEYS = ["atelier", "nordic", "bazaar", "boutique", "heritage", "noir", "cinema", "neon", "drop", "y2k", "zine", "orbit", "puff", "prism", "arcade", "museum", "popup", "iso", "deck", "liquid", "festival", "maison", "concrete"] as const;
 export type DesignKey = (typeof DESIGN_KEYS)[number];
 
-export const HEADER_STYLES = ["classic", "inline", "bold", "centered", "heritage", "overlay", "floating", "glass", "utility", "window", "tape", "slab", "pillow", "frost", "cabinet", "letterhead", "fold", "keycaps", "segmented", "metal", "wristband"] as const;
-export const HERO_STYLES = ["split", "full", "type", "framed", "arch", "cinema", "film", "glow", "drop", "desktop", "collage", "orbit", "inflated", "podium", "arcade", "room", "paper", "isometric", "deck", "liquid", "poster"] as const;
-export const CARD_STYLES = ["classic", "minimal", "sticker", "soft", "framed", "overlay", "gallery", "glow", "spec", "window", "polaroid", "depth", "clay", "holo", "cartridge", "artwork", "folded", "block", "trading", "metal", "pass"] as const;
+export const HEADER_STYLES = ["classic", "inline", "bold", "centered", "heritage", "overlay", "floating", "glass", "utility", "window", "tape", "slab", "pillow", "frost", "cabinet", "letterhead", "fold", "keycaps", "segmented", "metal", "wristband", "maison", "bar"] as const;
+export const HERO_STYLES = ["split", "full", "type", "framed", "arch", "cinema", "film", "glow", "drop", "desktop", "collage", "orbit", "inflated", "podium", "arcade", "room", "paper", "isometric", "deck", "liquid", "poster", "campaign", "billboard"] as const;
+export const CARD_STYLES = ["classic", "minimal", "sticker", "soft", "framed", "overlay", "gallery", "glow", "spec", "window", "polaroid", "depth", "clay", "holo", "cartridge", "artwork", "folded", "block", "trading", "metal", "pass", "runway", "plate"] as const;
 export const CORNER_STYLES = ["sharp", "soft", "round"] as const;
 export const BUTTON_STYLES = ["square", "soft", "pill"] as const;
 /** How much the store moves: not at all, sections easing in as they scroll into view, or that plus parallax and scroll-driven scenes. */
@@ -34,16 +34,16 @@ export type CornerStyle = (typeof CORNER_STYLES)[number];
 export type ButtonStyle = (typeof BUTTON_STYLES)[number];
 export type MotionStyle = (typeof MOTION_STYLES)[number];
 export type IntroStyle = (typeof INTRO_STYLES)[number];
-export type DepartmentStyle = "tiles" | "list" | "chips" | "circles" | "arches" | "mosaic" | "panels" | "lineup" | "tags" | "folders" | "stamps" | "cubes" | "blobs" | "panes" | "levels" | "rooms" | "popups" | "towers" | "hand" | "droplets" | "stages";
-export type TitleStyle = "editorial" | "minimal" | "bold" | "soft" | "ornament" | "giant" | "statement" | "glow" | "mono" | "chrome" | "scribble" | "extrude" | "puffy" | "holo" | "pixel" | "exhibit" | "cutout" | "keys" | "badge" | "liquid" | "bunting";
-export type FooterStyle = "columns" | "minimal" | "bold" | "soft" | "heritage" | "wordmark" | "grand" | "neon" | "receipt" | "taskbar" | "collage" | "horizon" | "cloud" | "grid" | "gameover" | "ticket" | "envelope" | "keyboard" | "stack" | "drip" | "confetti";
+export type DepartmentStyle = "tiles" | "list" | "chips" | "circles" | "arches" | "mosaic" | "panels" | "lineup" | "tags" | "folders" | "stamps" | "cubes" | "blobs" | "panes" | "levels" | "rooms" | "popups" | "towers" | "hand" | "droplets" | "stages" | "spreads" | "billboards";
+export type TitleStyle = "editorial" | "minimal" | "bold" | "soft" | "ornament" | "giant" | "statement" | "glow" | "mono" | "chrome" | "scribble" | "extrude" | "puffy" | "holo" | "pixel" | "exhibit" | "cutout" | "keys" | "badge" | "liquid" | "bunting" | "hairline" | "index";
+export type FooterStyle = "columns" | "minimal" | "bold" | "soft" | "heritage" | "wordmark" | "grand" | "neon" | "receipt" | "taskbar" | "collage" | "horizon" | "cloud" | "grid" | "gameover" | "ticket" | "envelope" | "keyboard" | "stack" | "drip" | "confetti" | "colophon" | "outline";
 export type AnnouncementStyle = "band" | "slim" | "marquee";
 export type GalleryStyle = "thumbs" | "stack" | "grid";
 
 /** Homepage sections, in the order a design shows them unless the store reorders them. */
 export const SECTION_KEYS = [
   "hero", "stories", "trust", "departments", "new", "promos", "best", "seasonal", "collections", "brands", "campaign", "spotlight", "statement", "showcase", "rack", "aisle",
-  "marquee", "numbers", "lookbook", "index", "bento", "moodboard", "doors", "reel", "drop", "vibes", "scrapbook", "coverflow", "flip", "showroom", "leaderboard", "exhibition", "spread", "blocks", "swipe", "pool", "lineup", "story", "recommended", "newsletter",
+  "marquee", "numbers", "lookbook", "index", "bento", "moodboard", "doors", "reel", "drop", "vibes", "scrapbook", "coverflow", "flip", "showroom", "leaderboard", "exhibition", "spread", "blocks", "swipe", "pool", "lineup", "edit", "archive", "story", "recommended", "newsletter",
 ] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
@@ -85,6 +85,8 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   swipe: "Swipe the stack: your pieces as a stack of cards to swipe through",
   pool: "The pool: your pieces standing in a liquid chrome pool, reflected",
   lineup: "The lineup: your featured collections billed like the headliners on a festival poster",
+  edit: "The edit: your newest pieces laid out like a fashion magazine's spread",
+  archive: "The archive: every piece on one wall of photos, named as you point at it",
   story: "Your story (from Policies › About)",
   recommended: "Recommended for each shopper",
   newsletter: "Newsletter sign-up",
@@ -654,6 +656,57 @@ export const DESIGNS: Record<DesignKey, Design> = {
     bodies: ["outfit", "dm-sans", "figtree", "nunito"],
     italic: false,
   },
+  maison: {
+    key: "maison",
+    name: "Maison",
+    summary: "Premium fashion, made modern: the name set like a fashion house's over a hairline, a full-bleed campaign with a quiet caption, tall runway cards that turn to a second photo, departments as editorial spreads, numbered hairline headings, the newest pieces laid out like a magazine and a colophon under a giant wordmark.",
+    header: "maison",
+    hero: "campaign",
+    card: "runway",
+    corners: "sharp",
+    buttons: "square",
+    departments: "spreads",
+    title: "hairline",
+    footer: "colophon",
+    announcement: "slim",
+    gallery: "stack",
+    filters: "drawer",
+    headingCase: "none",
+    headingTracking: "-0.01em",
+    headingWeight: 400,
+    motion: "subtle",
+    intro: "none",
+    sections: ["hero", "new", "edit", "departments", "best", "collections", "brands", "recommended"],
+    palettes: ["maison-ivory", "maison-noir", "maison-bone", "maison-sage"],
+    headings: ["instrument", "bodoni", "italiana", "tenor"],
+    bodies: ["inter", "manrope", "jost", "karla"],
+    italic: false,
+  },
+  concrete: {
+    key: "concrete",
+    name: "Concrete",
+    summary: "Premium streetwear: a black bar in heavy condensed capitals, a billboard of giant words over the photo, product plates on concrete grey, departments as full-width billboards, indexed headings, the archive wall of every piece and a black footer with the name in outline.",
+    header: "bar",
+    hero: "billboard",
+    card: "plate",
+    corners: "sharp",
+    buttons: "square",
+    departments: "billboards",
+    title: "index",
+    footer: "outline",
+    announcement: "marquee",
+    gallery: "grid",
+    filters: "drawer",
+    headingCase: "uppercase",
+    headingTracking: "0.01em",
+    motion: "subtle",
+    intro: "none",
+    sections: ["hero", "stories", "new", "departments", "archive", "best", "collections", "recommended"],
+    palettes: ["concrete-mono", "concrete-night", "concrete-signal", "concrete-olive"],
+    headings: ["anton", "archivo", "krona", "unbounded"],
+    bodies: ["inter", "manrope", "karla", "figtree"],
+    italic: false,
+  },
 };
 
 export const DESIGN_LIST: Design[] = DESIGN_KEYS.map((k) => DESIGNS[k]);
@@ -690,7 +743,7 @@ export const OPTION_LABELS: { [K in keyof DesignOptions]-?: { label: string; nam
       slab: "Raised slab with lifting links", pillow: "Puffy inflated bar", frost: "Frosted glass with a shimmering edge",
       cabinet: "Neon arcade cabinet", letterhead: "Gallery letterhead between two rules", fold: "Folded paper with lifting tabs",
       keycaps: "Links on keyboard keys", segmented: "Segmented menu with a sliding pill", metal: "Polished metal bar",
-      wristband: "Festival wristband with stage links",
+      wristband: "Festival wristband with stage links", maison: "Hairline, the name set like a fashion house's", bar: "Black bar in heavy capitals",
     },
   },
   hero: {
@@ -702,7 +755,7 @@ export const OPTION_LABELS: { [K in keyof DesignOptions]-?: { label: string; nam
       orbit: "A ring of photos turning around the words", inflated: "Puffy 3D words and a photo in a squishy blob", podium: "The piece on a podium above a glowing floor",
       arcade: "A synthwave sun over a moving neon grid", room: "The piece framed in a 3D gallery room", paper: "Layered paper with the photo folding up",
       isometric: "The piece on a stack of isometric blocks", deck: "A fanned hand of cards", liquid: "A chrome ring among molten blobs",
-      poster: "A lineup poster under a festival sunset",
+      poster: "A lineup poster under a festival sunset", campaign: "A full-bleed campaign with a quiet caption", billboard: "A billboard: giant capitals over the photo",
     },
   },
   card: {
@@ -711,6 +764,7 @@ export const OPTION_LABELS: { [K in keyof DesignOptions]-?: { label: string; nam
       classic: "Classic", minimal: "Minimal", sticker: "Outlined, with stickers", soft: "Soft and rounded", framed: "Framed", overlay: "Words on the photo", gallery: "Tall gallery prints", glow: "Glowing tiles",
       spec: "Ruled spec sheets", window: "Retro windows", polaroid: "Taped polaroids", depth: "Tilting 3D cards", clay: "Soft clay cards", holo: "Holographic glass",
       cartridge: "Game cartridges", artwork: "Framed works with placards", folded: "Folded corners", block: "Thick 3D tiles", trading: "Trading cards", metal: "Metal bevels", pass: "Festival passes",
+      runway: "Runway: tall photos, quiet captions", plate: "Plates on concrete grey",
     },
   },
   corners: { label: "Corners", names: { sharp: "Sharp", soft: "Softened", round: "Round" } },

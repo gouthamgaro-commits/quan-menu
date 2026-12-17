@@ -56,10 +56,12 @@ const WORDMARK: Record<HeaderStyle, string> = {
   segmented: "text-xl font-bold tracking-tight",
   metal: "liquid-text text-xl font-bold tracking-tight sm:text-2xl",
   wristband: "text-xl tracking-[0.02em] uppercase sm:text-2xl",
+  maison: "text-[1.35rem] tracking-[0.28em] uppercase sm:text-[1.6rem]",
+  bar: "text-2xl tracking-[0.01em] uppercase sm:text-[1.75rem]",
 };
 const LOGO_HEIGHT: Record<HeaderStyle, string> = {
   classic: "h-8", inline: "h-7", bold: "h-9", centered: "h-10", heritage: "h-10", overlay: "h-8", floating: "h-7", glass: "h-8", utility: "h-7", window: "h-8", tape: "h-8", slab: "h-8", pillow: "h-9", frost: "h-8",
-  cabinet: "h-8", letterhead: "h-9", fold: "h-8", keycaps: "h-7", segmented: "h-8", metal: "h-8", wristband: "h-8",
+  cabinet: "h-8", letterhead: "h-9", fold: "h-8", keycaps: "h-7", segmented: "h-8", metal: "h-8", wristband: "h-8", maison: "h-8", bar: "h-7",
 };
 
 export function Logo({ settings, variant = "classic", className }: { settings: Settings; variant?: HeaderStyle; className?: string }) {
@@ -719,6 +721,63 @@ export default function Header({ settings, departments, announcement, design, ov
                         {i.label}
                       </Link>
                       {hasChildren(i) && <DropList item={i} className="left-1/2 -translate-x-1/2 pt-2" panelClassName="fest-panel rounded-card p-5 font-normal normal-case tracking-normal" />}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="ml-auto lg:ml-0"><HeaderActions /></div>
+            </div>
+          </header>
+        </>
+      );
+
+    case "maison":
+      // A fashion house's masthead over one hairline: the name spaced out on the left, the menu in
+      // fine capitals (each department opening its large menu with a picture), the shopper's things
+      // on the right. Below wide screens, the menu button.
+      return (
+        <>
+          {bar}
+          <header className="maison-header sticky top-0 z-40">
+            <div className="container-page flex h-16 items-center gap-4 lg:h-[4.75rem]">
+              <div className="xl:hidden">{menu}</div>
+              <Logo settings={settings} variant="maison" className="maison-logo" />
+              <nav aria-label="Main" className="hidden flex-1 xl:block">
+                <ul className="flex items-center justify-center gap-7 text-[11px] font-medium tracking-[0.2em] whitespace-nowrap uppercase 2xl:gap-9">
+                  {items.map((i) => (
+                    <li key={i.key} className="group static">
+                      <Link href={i.href} aria-haspopup={hasChildren(i) ? "true" : undefined} className={cx("maison-link flex h-[4.75rem] items-center", i.sale && "text-sale")}>
+                        {i.label}
+                      </Link>
+                      {hasChildren(i) && <MegaPanel d={i.department!} />}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="ml-auto xl:ml-0"><HeaderActions /></div>
+            </div>
+          </header>
+        </>
+      );
+
+    case "bar":
+      // Streetwear's black bar: the name in heavy condensed capitals, the menu in bold capitals with
+      // a sliding underline, and the bag's count in the signal colour.
+      return (
+        <>
+          {bar}
+          <header className="concrete-header sticky top-0 z-40">
+            <div className="container-page flex h-14 items-center gap-3 lg:h-16 lg:gap-8">
+              <div className="lg:hidden">{menu}</div>
+              <Logo settings={settings} variant="bar" className="concrete-logo" />
+              <nav aria-label="Main" className="hidden flex-1 lg:block">
+                <ul className="flex items-center gap-5 text-[13px] font-bold tracking-[0.06em] whitespace-nowrap uppercase xl:gap-7">
+                  {items.map((i) => (
+                    <li key={i.key} className="group relative">
+                      <Link href={i.href} aria-haspopup={hasChildren(i) ? "true" : undefined} className={cx("concrete-link flex h-16 items-center", i.sale && "concrete-sale")}>
+                        {i.label}
+                      </Link>
+                      {hasChildren(i) && <DropList item={i} className="left-0" panelClassName="concrete-panel border-2 border-ink bg-ivory p-5 font-normal normal-case tracking-normal text-ink" />}
                     </li>
                   ))}
                 </ul>

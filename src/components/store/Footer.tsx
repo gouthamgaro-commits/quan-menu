@@ -21,7 +21,9 @@ export default function Footer({ settings, departments, variant = "columns" }: {
   const contact = contactOf(settings);
   const social = Object.entries(socialOf(settings)).filter(([, url]) => url && /^https?:\/\//.test(url));
   const year = new Date().getFullYear();
-  const onBrand = variant === "columns" || variant === "bold" || variant === "heritage";
+  const onBrand = variant === "columns" || variant === "bold" || variant === "heritage" || variant === "outline";
+  // A wordmark across the whole width, however long the store's name.
+  const wordmark = { fontSize: `min(22vw, ${Math.round(150 / Math.max(4, settings.store_name.length))}vw)` };
 
   const columns = (
     <>
@@ -437,6 +439,44 @@ export default function Footer({ settings, departments, variant = "columns" }: {
             {columns}
           </div>
           <div className="container-page border-t border-dashed border-taupe/50">{legal}</div>
+        </footer>
+      );
+
+    case "colophon":
+      // A fashion house's colophon: the newsletter in fine capitals, the columns, and the name as
+      // a giant wordmark across the foot of the page, cropped by it.
+      return (
+        <footer className="maison-footer mt-28 overflow-hidden border-t border-line">
+          <div className="container-page grid gap-12 pt-16 pb-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+            <div className="max-w-sm">
+              <h2 className="text-[11px] font-medium tracking-[0.28em] uppercase">{join}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-taupe">{pitch}</p>
+              <NewsletterForm />
+            </div>
+            {columns}
+          </div>
+          <div className="container-page border-t border-line">{legal}</div>
+          <p aria-hidden className="maison-wordmark font-serif whitespace-nowrap" style={wordmark}>{settings.store_name}</p>
+        </footer>
+      );
+
+    case "outline":
+      // Streetwear's black block (the brand colour): the newsletter, the columns in capitals and the
+      // name in outlined condensed capitals across the foot.
+      return (
+        <footer className="concrete-footer on-brand mt-24 overflow-hidden bg-brand text-on-brand">
+          <div className="container-page grid gap-12 pt-14 pb-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+            <div className="max-w-sm">
+              <h2 className="font-serif text-4xl leading-none uppercase">{join}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-on-brand-soft">{pitch}</p>
+              <NewsletterForm dark />
+            </div>
+            {columns}
+          </div>
+          <div className="border-t border-on-brand/15">
+            <div className="container-page">{legal}</div>
+          </div>
+          <p aria-hidden className="concrete-wordmark font-serif whitespace-nowrap uppercase" style={wordmark}>{settings.store_name}</p>
         </footer>
       );
 

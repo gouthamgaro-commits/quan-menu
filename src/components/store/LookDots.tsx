@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { objectPosition, placeOnCover, tagPlace, type LookPin } from "@/lib/looks";
+import { clearOfText, objectPosition, placeOnCover, tagPlace, type LookPin } from "@/lib/looks";
 import CatalogImage from "../ui/CatalogImage";
 import { buttonClass, cx } from "../ui/controls";
 import Price from "./Price";
@@ -19,6 +19,42 @@ function pictureBefore(el: Element): HTMLImageElement | null {
 }
 
 /**
+ * The parts of the banner that lie over the picture, which a design marks: data-look-avoid on a
+ * caption of words straight on the picture, data-look-avoid="box" on a card that covers it.
+ */
+function captions(layer: Element) {
+  return [...(layer.closest("section")?.querySelectorAll<HTMLElement>("[data-look-avoid]") ?? [])];
+}
+
+/**
+ * What lies over the picture, as boxes from the layer's corner: each line of a caption's text and
+ * each of its buttons, or a card's whole box. Measured from the layer's frame, which stays put
+ * while the layer itself settles or drifts.
+ */
+function wordsOver(layer: HTMLElement) {
+  const origin = (layer.parentElement ?? layer).getBoundingClientRect();
+  const boxes: { left: number; top: number; right: number; bottom: number }[] = [];
+  const add = (r: DOMRect) => {
+    if (r.width && r.height) boxes.push({ left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top });
+  };
+  for (const caption of captions(layer)) {
+    if (caption.dataset.lookAvoid === "box") {
+      add(caption.getBoundingClientRect());
+      continue;
+    }
+    for (const el of caption.querySelectorAll("p, h1, h2, a, button")) {
+      if (el.matches("a, button")) add(el.getBoundingClientRect());
+      else {
+        const lines = document.createRange();
+        lines.selectNodeContents(el);
+        for (const r of lines.getClientRects()) add(r);
+      }
+    }
+  }
+  return boxes;
+}
+
+/**
  * Shop the look: a layer over a banner's picture with a glowing dot on each tagged piece (Settings
  * › Homepage). The dots go where the pieces sit however the design crops the picture, and the layer
  * moves with the picture (drift, settle) as the page does. Tapping a dot opens a tag beside it, a
@@ -32,15 +68,28 @@ export default function LookDots({ pins, parallax, settle }: { pins: LookPin[]; 
     const el = layer.current;
     const img = el && pictureBefore(el);
     if (!el || !img) return;
+    let live = true;
     const place = () => {
+      if (!live) return;
+      const frame = { w: el.clientWidth, h: el.clientHeight };
       const position = objectPosition(getComputedStyle(img).objectPosition);
-      setSpots(pins.map((p) => placeOnCover(p, { w: el.clientWidth, h: el.clientHeight }, { w: img.naturalWidth, h: img.naturalHeight }, position)));
+      const words = wordsOver(el);
+      setSpots(
+        pins.map((p) => {
+          const at = placeOnCover(p, frame, { w: img.naturalWidth, h: img.naturalHeight }, position);
+          return at && clearOfText(at, words, frame);
+        }),
+      );
     };
     place();
     img.addEventListener("load", place);
+    // The caption's lines move when the window does, and when its fonts arrive.
     const resized = new ResizeObserver(place);
     resized.observe(el);
+    for (const caption of captions(el)) resized.observe(caption);
+    void document.fonts?.ready.then(place);
     return () => {
+      live = false;
       img.removeEventListener("load", place);
       resized.disconnect();
     };
